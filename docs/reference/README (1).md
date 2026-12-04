@@ -12,7 +12,6 @@ stacks-node sub-command [--subcommand-option <value>]
 
 #### Subcommands
 
-* `mocknet`: start a mocknet instance using defaults
 * `testnet`: start a testnet instance using defaults (chainstate is not persistent)
 * `mainnet`: start a mainnet instance using defaults (chainstate is not persistent)
 * `start`: combined with `--config`, starts an instance with a specified configuration file
@@ -92,13 +91,13 @@ Specifies configuration options for others connecting to the stacks node.
 
 This section contains configuration options pertaining to the blockchain the stacks-node binds to on the backend for proof-of-transfer (BTC).
 
-| Name       | Required | Description                                                                                                           |
-| ---------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
-| chain      | ✓        | The blockchain stacks-node binds to on the backend for proof-of-transfer. Only value supported: `bitcoin`             |
-| mode       | ✓        | The profile or test phase of which to run stacks-node. Valid values are \[ `mocknet`, `testnet`, `xenon`, `mainnet` ] |
-| peer\_host |          | FQDN of the host running the backend Bitcoin blockchain                                                               |
-| rpc\_port  |          | RPC port of `peer_host`                                                                                               |
-| peer\_port |          | P2P port of `peer_host`                                                                                               |
+| Name       | Required | Description                                                                                                                                                                              |
+| ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| chain      | ✓        | The blockchain stacks-node binds to on the backend for proof-of-transfer. Only value supported: `bitcoin`                                                                                |
+| mode       | ✓        | The network profile for the node. One of `mainnet`, `xenon` (testnet), `signet`, or `krypton`, `neon`, `nakamoto-neon` (regtest). Required; the node rejects any other value at startup. |
+| peer\_host |          | FQDN of the host running the backend Bitcoin blockchain                                                                                                                                  |
+| rpc\_port  |          | RPC port of `peer_host`                                                                                                                                                                  |
+| peer\_port |          | P2P port of `peer_host`                                                                                                                                                                  |
 
 **Mining**
 
@@ -106,7 +105,6 @@ This section contains configuration options pertaining to the blockchain the sta
 | -------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
 | burn\_fee\_cap                   | ✓        | Maximum amount (in sats) of "burn commitment" to broadcast for the next block's leader election    |
 | satoshis\_per\_byte              | ✓        | [Amount (in sats) per byte](https://bitcoinfees.net/) - Used to calculate the transaction fees     |
-| commit\_anchor\_block\_within    |          | Sets the time period (in milliseconds) for commitments. Only used when `mode` is set to `mocknet`. |
 | tenure\_extend\_cost\_threshold  |          | Percentage of block budget that must be used before attempting a time-based tenure extend          |
 | block\_rejection\_timeout\_steps |          | Define the timeout to apply while waiting for signers responses, based on the amount of rejections |
 
@@ -278,5 +276,9 @@ start_height = 1806
 [[burnchain.epochs]]
 epoch_name = "4.0"
 start_height = 2702
+
+[[burnchain.epochs]]
+epoch_name = "4.1"
+start_height = 45300
 ```
 {% endcode %}
