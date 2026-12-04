@@ -146,7 +146,7 @@ The reference manager's deployer becomes its first admin automatically (`(map-se
 {% hint style="warning" %}
 **Deploying with Ledger.** The deployment can be signed with a Ledger, so the deployer does not have to be a temporary software wallet. A wallet still builds and broadcasts the transaction; the Ledger only signs it.
 
-Ledger Stacks App versions through `0.26.17` cannot sign a deployment payload that carries an explicit Clarity version, so leave any "force Clarity 6 payload" option switched off. With the version omitted, the node defaults the contract to Clarity 6, which it does since Epoch 4.0 activated. The Leather extension omits the version for you from version `6.107.0` onward. Stacks App `0.27.x` is expected to remove the restriction.
+Ledger Stacks App `0.26.18` and earlier sign a deployment that pins a Clarity version only for Clarity 1 to 4, so they reject a deploy that forces Clarity 6. Leave any "force Clarity 6 payload" option switched off: with the version omitted, the node applies Clarity 6, and every app version signs the deploy. Stacks App `0.27.1` and later sign a deploy pinned to any Clarity version. The Leather extension omits the version for you from version `6.107.0` onward.
 {% endhint %}
 
 ### Grant the signer-manager permission: `grant-signer-key`
