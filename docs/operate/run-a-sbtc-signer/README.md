@@ -119,9 +119,7 @@ bitcoind \
 
 ### Minimum version
 
-Please ensure your Stacks-node version is up-to-date and using the latest
-release. The event observer configuration below requires Stacks node
-version 4.0.2 or later.
+Run `stacks-core` [4.1.0](https://github.com/stacks-network/stacks-core/releases/tag/4.1.0) or later.
 
 ### Event observer
 
@@ -430,7 +428,7 @@ services:
       - bitcoin-data:/chainstate
 
   stacks-blockchain:
-    image: ghcr.io/stacks-network/stacks-core:4.0.5-alpine@sha256:eaa53873c8ed50605e1ee8920c0ee07dcdaaabc6f90144593dead0a23165d2ca
+    image: ghcr.io/stacks-network/stacks-core:4.1.0-alpine@sha256:7dc8c316f19024f50e340e2880d57f0d0425b9cc4b86b65a03c145dc55526ebb
     restart: on-failure
     command: ["/bin/stacks-node", "start", "--config", "/src/stacks-blockchain/Config.toml"]
     ports:
@@ -665,6 +663,10 @@ start_height = 1806
 [[burnchain.epochs]]
 epoch_name = "4.0"
 start_height = 2702
+
+[[burnchain.epochs]]
+epoch_name = "4.1"
+start_height = 45300
 ```
 
 </details>

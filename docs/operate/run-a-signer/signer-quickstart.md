@@ -6,15 +6,15 @@
 **Stacks Signer**
 
 * [Container image](https://github.com/stacks-network/stacks-core/pkgs/container/stacks-signer) (`ghcr.io/stacks-network/stacks-signer`)
-* [GitHub Release](https://github.com/stacks-network/stacks-core/releases/latest)
+* [GitHub Release](https://github.com/stacks-network/stacks-core/releases/tag/4.1.0)
 
 **Stacks Node**
 
 * [Container image](https://github.com/stacks-network/stacks-core/pkgs/container/stacks-core) (`ghcr.io/stacks-network/stacks-core`)
-* [GitHub Release](https://github.com/stacks-network/stacks-core/releases/latest)
+* [GitHub Release](https://github.com/stacks-network/stacks-core/releases/tag/4.1.0)
 {% endhint %}
 
-The commands below take a fresh Ubuntu machine to a running signer and Stacks node. And [this dApp](https://stx.fan/zero_to/signing) can be used after the software is running for the necessary steps to start signing.&#x20;
+The commands below take a fresh Ubuntu machine to a running signer and Stacks node. And [this dApp](https://stx.fan/zero_to/signing) can be used after the software is running for the necessary steps to start signing.
 
 If you are not familiar with how signing works yet, be sure to check out the [Signing concept guide](https://docs.stacks.co/learn/block-production/signing).
 
@@ -86,7 +86,7 @@ From this file, you'll need the `privateKey` value.
 
 {% tabs %}
 {% tab title="Binary" %}
-Download the [latest signer release ZIP file](https://github.com/stacks-network/stacks-core/releases/latest) for your server's architecture and decompress it. Inside that folder is a `stacks-signer` binary.
+Download the [4.1.0 release ZIP file](https://github.com/stacks-network/stacks-core/releases/tag/4.1.0) for your server's architecture and decompress it. Inside that folder is a `stacks-signer` binary.
 
 Assuming a `Linux x64 glibc` machine:
 
@@ -95,7 +95,7 @@ Assuming a `Linux x64 glibc` machine:
 cd ~/stacks-signer
 
 # Download the signer binary zip
-wget https://github.com/stacks-network/stacks-core/releases/latest/download/linux-glibc-x64.zip
+wget https://github.com/stacks-network/stacks-core/releases/download/4.1.0/linux-glibc-x64.zip
 
 # Unzip the signer binary archive
 unzip linux-glibc-x64.zip
@@ -107,7 +107,7 @@ Pull the image, pinned by digest so the same bytes land on every architecture:
 
 ```bash
 IMG="ghcr.io/stacks-network/stacks-signer"
-VER="4.0.1@sha256:815b5518ec0f3a9b4c30d7fdca8f048a1fe8c263790ca65c5785e119b87d8590"
+VER="4.1.0@sha256:5fbccfed4bc5ae9b3175fa52c4169ae17da271be9e5662ee14c6d5f17a1fcc28"
 
 docker pull $IMG:$VER
 ```
@@ -182,13 +182,13 @@ Check the version and the config file:
 ~/stacks-signer/stacks-signer --version
 
 # Output:
-stacks-signer 4.0.1 (62e03cc, release build, linux [x86_64])
+stacks-signer 4.1.0 (982320e, release build, linux [x86_64])
 
 # Verify the config file
 ~/stacks-signer/stacks-signer check-config -c ~/stacks-signer/signer-config.toml
 
 # Output:
-Signer version: stacks-signer 4.0.1 (62e03cc, release build, linux [x86_64])
+Signer version: stacks-signer 4.1.0 (982320e, release build, linux [x86_64])
 Config: 
 
 Stacks node host: 127.0.0.1:20443
@@ -248,7 +248,7 @@ Follow either the [full Bitcoin node](../run-a-node/run-a-bitcoin-node.md) or [p
 
 {% tabs %}
 {% tab title="Binary" %}
-Download the [latest node release ZIP file](https://github.com/stacks-network/stacks-core/releases/latest) for your server's architecture and decompress it. Inside that folder is a `stacks-node` binary.
+Download the [4.1.0 release ZIP file](https://github.com/stacks-network/stacks-core/releases/tag/4.1.0) for your server's architecture and decompress it. Inside that folder is a `stacks-node` binary.
 
 Assuming a `Linux x64 glibc` machine:
 
@@ -257,7 +257,7 @@ Assuming a `Linux x64 glibc` machine:
 cd ~/stacks-node
 
 # Download the node binary zip
-wget https://github.com/stacks-network/stacks-core/releases/latest/download/linux-glibc-x64.zip
+wget https://github.com/stacks-network/stacks-core/releases/download/4.1.0/linux-glibc-x64.zip
 
 # Unzip the node binary archive
 unzip linux-glibc-x64.zip
@@ -267,7 +267,7 @@ unzip linux-glibc-x64.zip
 {% tab title="Docker" %}
 ```bash
 NODE_IMG="ghcr.io/stacks-network/stacks-core"
-NODE_VER="4.0.1@sha256:ceb768f881ef52a1d2792a2b4a89d81e092b1df11293b04c31ce36613c3f9711"
+NODE_VER="4.1.0@sha256:cfed9f75fac76b76247da59cd9a2479123e1243dae083e20c8248e3d875a1fb2"
 
 docker pull $NODE_IMG:$NODE_VER
 ```
@@ -458,6 +458,10 @@ start_height = 1806
 [[burnchain.epochs]]
 epoch_name = "4.0"
 start_height = 2702
+
+[[burnchain.epochs]]
+epoch_name = "4.1"
+start_height = 45300
 EOF
 ```
 {% endcode %}
@@ -513,16 +517,16 @@ Check the version and the config file:
 ~/stacks-node/stacks-node version
 
 # Output:
-INFO [1786366428.758607] [stacks-node/src/main.rs:329] [main] stacks-node 4.0.1 (62e03cc, release build, linux [x86_64])
-stacks-node 4.0.1 (62e03cc, release build, linux [x86_64])
+INFO [1796297101.815393] [stacks-node/src/main.rs:330] [main] stacks-node 4.1.0 (982320e, release build, linux [x86_64]), custom_version: None
+stacks-node 4.1.0 (982320e, release build, linux [x86_64])
 
 # Verify the node's config
 ~/stacks-node/stacks-node check-config --config ~/stacks-node/node-config.toml
 
 # Output:
-INFO [1786366428.987308] [stacks-node/src/main.rs:329] [main] stacks-node 4.0.1 (62e03cc, release build, linux [x86_64])
-INFO [1786366428.987352] [stacks-node/src/main.rs:359] [main] Loading config at path /home/user/stacks-node/node-config.toml
-INFO [1786366429.090617] [stacks-node/src/main.rs:372] [main] Loaded config!
+INFO [1796297101.987308] [stacks-node/src/main.rs:330] [main] stacks-node 4.1.0 (982320e, release build, linux [x86_64]), custom_version: None
+INFO [1796297101.987352] [stacks-node/src/main.rs:352] [main] Loading config at path /home/user/stacks-node/node-config.toml
+INFO [1796297102.090617] [stacks-node/src/main.rs:365] [main] Loaded config!
 ```
 
 **Start the node**
