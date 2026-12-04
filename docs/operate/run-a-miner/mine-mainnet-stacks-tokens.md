@@ -7,11 +7,11 @@ For more on the technical details of mining, please review the mining guide.
 The following is an abridged version of the [walkthrough here](https://github.com/stacksfoundation/miner-docs), written for a Linux system. If you're on Windows or MacOS, there will be some slight modifications needed (PR's welcome!).
 
 {% hint style="warning" %}
-**Epoch 4.0 / PoX-5:** Use `stacks-core` 4.0.1 for Epoch 4.0, which activates at Bitcoin block `960,230`. Nodes on earlier versions diverge at the fork.
+**Epoch 4.1:** Run `stacks-core` [4.1.0](https://github.com/stacks-network/stacks-core/releases/tag/4.1.0) before Epoch 4.1 activates at Bitcoin block 979,500, expected around December 9, 2026. A miner on 4.0.x diverges at that block. See the [Stacks 4.1 Upgrade Guide](../run-a-signer/stacks-4-1-upgrade-guide.md).
 
-The bitcoind and `stacks-node` setup on this page is not changed by the fork. What changes is where unmatched miner BTC goes. Under PoX-4, miner BTC that could not be matched to an eligible stacker reward address was sent to a Bitcoin burn address — both when participating stackers were fewer than the cycle's available reward slots, and during the prepare phase. PoX-5 removes that burn: all miner BTC commitments route into the reward pool and are distributed through the yield waterfall ([SIP-045 §3.5](https://github.com/stacksgov/sips/blob/main/sips/sip-045/sip-045-pox-5-bitcoin-staking.md)).
+From reward cycle 150 (Bitcoin block 981,050), your commit's PoX-5 output pays the sBTC v2 deposit address, a Taproot multisig of the sBTC signer set. The node derives it for you. [Verify Miner](verify-miner.md) shows how to check your commits.
 
-Verify miner commit behavior against the PoX-5 waterfall implementation in [`stacks-core` 4.0.1](https://github.com/stacks-network/stacks-core/releases/tag/4.0.1).
+PoX-5 routes all miner BTC into the reward pool rather than a burn address ([SIP-045 §3.5](https://github.com/stacksgov/sips/blob/main/sips/sip-045/sip-045-pox-5-bitcoin-staking.md)). From cycle 150, if the sBTC registry returns no usable signer set, that cycle's commits pay the standard burn address.
 {% endhint %}
 
 ### Running a Bitcoin Mainnet Full Node
@@ -80,7 +80,7 @@ getblockchaininfo | jq .blocks
 
 ### Running a Stacks Blockchain miner
 
-First, download the [`stacks-core` 4.0.1 binary](https://github.com/stacks-network/stacks-core/releases/tag/4.0.1), or [build from source](https://github.com/stacksfoundation/miner-docs/blob/main/stacks-blockchain.md#build-and-install-stacks-blockchain-from-source) (_there may be some extra requirements to building,_ [_defined here_](https://github.com/stacksfoundation/miner-docs/blob/main/prerequisites.md#install-required-packages)).
+First, download the [`stacks-core` 4.1.0 binary](https://github.com/stacks-network/stacks-core/releases/tag/4.1.0), or [build from source](https://github.com/stacksfoundation/miner-docs/blob/main/stacks-blockchain.md#build-and-install-stacks-blockchain-from-source) (_there may be some extra requirements to building,_ [_defined here_](https://github.com/stacksfoundation/miner-docs/blob/main/prerequisites.md#install-required-packages)).
 
 {% hint style="info" %}
 **Tip:** It is recommended to use a persistent location for the chainstate, in the steps below we're using `/stacks-blockchain`.
@@ -193,7 +193,7 @@ Once imported, we need to get some BTC to that address. You should be able to tr
 
 #### Update the Stacks Blockchain Configuration File
 
-Now, we need to configure our node to use this Bitcoin keychain. Copy the [sample mainnet miner config](https://raw.githubusercontent.com/stacks-network/stacks-blockchain/master/testnet/stacks-node/conf/mainnet-miner-conf.toml) to your local machine in a _memorable_ location like `$HOME/mainnet-miner-conf.toml`.
+Now, we need to configure our node to use this Bitcoin keychain. Copy the [sample mainnet miner config](https://raw.githubusercontent.com/stacks-network/stacks-core/4.1.0/sample/conf/mainnet-miner-conf.toml) to your local machine in a _memorable_ location like `$HOME/mainnet-miner-conf.toml`.
 
 Next, update the stacks configuration:
 
@@ -290,7 +290,7 @@ docker run -d \
   -v "/stacks-blockchain:/stacks-blockchain" \
   -p 20443:20443 \
   -p 20444:20444 \
-  blockstack/stacks-core:latest \
+  ghcr.io/stacks-network/stacks-core:4.1.0@sha256:cfed9f75fac76b76247da59cd9a2479123e1243dae083e20c8248e3d875a1fb2 \
 /bin/stacks-node start --config /src/stacks-node/mainnet-miner-conf.toml
 ```
 

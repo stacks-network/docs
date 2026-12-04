@@ -7,6 +7,10 @@ description: >-
 # PoX-5 Upgrade Guide
 
 {% hint style="warning" %}
+This guide covers the Epoch 4.0 upgrade of July 2026. The current required release is `4.1.0`, for Epoch 4.1 at Bitcoin block 979,500. See the [Stacks 4.1 Upgrade Guide](stacks-4-1-upgrade-guide.md).
+{% endhint %}
+
+{% hint style="warning" %}
 Every signer operator must upgrade to `4.0.1` before activation at Bitcoin block `960,230` — approximately **July 30, 2026 AM UTC**. Nodes still on `3.4.x` diverge after activation.
 {% endhint %}
 

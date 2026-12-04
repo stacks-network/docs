@@ -16,6 +16,7 @@
   * [Mine Mainnet Stacks Tokens](run-a-miner/mine-mainnet-stacks-tokens.md)
   * [Verify Miner](run-a-miner/verify-miner.md)
 * [Run a Signer](run-a-signer/README.md)
+  * [Stacks 4.1 Upgrade Guide](run-a-signer/stacks-4-1-upgrade-guide.md)
   * [PoX-5 Upgrade Guide](run-a-signer/pox-5-upgrade-guide.md)
   * [Signer Quickstart](run-a-signer/signer-quickstart.md)
   * [How to Read Signer Logs](run-a-signer/how-to-read-signer-logs.md)
