@@ -2,6 +2,7 @@
 
 * [Introduction](README.md)
 * [Epoch 4.0 Consensus Changes](epoch-4-0-consensus-changes.md)
+* [Epoch 4.1 Consensus Changes](epoch-4-1-consensus-changes.md)
 
 ## API
 
