@@ -7,7 +7,7 @@ Constructs and signs a smart contract deployment transaction. Deploys a Clarity 
 ### Usage
 
 ```ts
-import { makeContractDeploy, ClarityVersion } from '@stacks/transactions';
+import { makeContractDeploy } from '@stacks/transactions';
 
 const codeBody = `
 (define-public (say-hello)
@@ -21,7 +21,6 @@ const transaction = await makeContractDeploy({
   network: 'testnet',
   fee: 10000n,
   nonce: 0n,
-  clarityVersion: ClarityVersion.Clarity3,
 });
 
 const serializedTx = transaction.serialize();
@@ -29,12 +28,12 @@ const serializedTx = transaction.serialize();
 
 #### Notes
 
-- The `codeBody` should be a valid Clarity source code string.
-- If `clarityVersion` is omitted, the latest available version is used.
-- If `fee` is omitted, the fee is estimated automatically.
-- If `nonce` is omitted, the nonce is fetched automatically.
+* The `codeBody` should be a valid Clarity source code string.
+* Leave `clarityVersion` unset. From `@stacks/transactions` 7.8.0 the builder then makes an unversioned deploy (payload type `0x01`), and the node applies the current epoch's default Clarity version. The option is deprecated; setting it makes a versioned deploy (payload type `0x06`).
+* If `fee` is omitted, the fee is estimated automatically.
+* If `nonce` is omitted, the nonce is fetched automatically.
 
-**[Reference Link](https://github.com/stx-labs/stacks.js/tree/main/packages/transactions/src/builders.ts#L283)**
+[**Reference Link**](https://github.com/stx-labs/stacks.js/blob/d0b9f148cf2a52cef665cb7d2787dc160e0c5300/packages/transactions/src/builders.ts#L291)
 
 ***
 
@@ -74,7 +73,7 @@ type BaseContractDeployOptions = {
   contractName: string;
   /** The Clarity source code for the contract */
   codeBody: string;
-  /** The Clarity version to use (defaults to latest) */
+  /** Deprecated. Sets the Clarity version (versioned deploy). Leave unset. */
   clarityVersion?: ClarityVersion;
   /** Post conditions for the transaction */
   postConditions?: PostCondition[];

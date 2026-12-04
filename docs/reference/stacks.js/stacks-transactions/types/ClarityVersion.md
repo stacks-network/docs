@@ -1,26 +1,42 @@
 # ClarityVersion
 
-Enum specifying the version of Clarity used to deploy a smart contract.
+Enum of Clarity language versions. A contract deploy does not need it. Leave `clarityVersion` unset and the node applies the current epoch's default Clarity version. Use the enum to read the version of an existing versioned deploy.
 
 ***
 
 ### Usage
 
+Deploy without a version:
+
 ```ts
-import { ClarityVersion, makeContractDeploy } from '@stacks/transactions';
+import { makeContractDeploy } from '@stacks/transactions';
 
 const transaction = await makeContractDeploy({
-  // ...
-  clarityVersion: ClarityVersion.Clarity6,
+  contractName: 'hello-world',
+  codeBody: '(define-public (say-hello) (ok "hello world"))',
+  senderKey: '<private-key-hex>',
+  network: 'mainnet',
 });
+```
+
+Read the version of a versioned deploy:
+
+```ts
+import { ClarityVersion, PayloadType } from '@stacks/transactions';
+
+if (transaction.payload.payloadType === PayloadType.VersionedSmartContract) {
+  console.log(ClarityVersion[transaction.payload.clarityVersion]);
+}
 ```
 
 #### Notes
 
-* `makeContractDeploy` and `makeUnsignedContractDeploy` default `clarityVersion` to `ClarityVersion.Clarity4` in 7.6.0. Set `clarityVersion` explicitly to deploy under Clarity 5 or Clarity 6.
-* A contract that uses a Clarity 6 function, or the `with-staking` and `with-pox` allowances, must be deployed with `ClarityVersion.Clarity6`. `with-stacking` remains valid in Clarity 4 and 5 contracts.
+* From `@stacks/transactions` 7.8.0, `makeContractDeploy` and `makeUnsignedContractDeploy` build an unversioned deploy by default. Earlier releases filled in `ClarityVersion.Clarity4`.
+* The `clarityVersion` option is deprecated in 7.8.0. Setting it builds a versioned deploy (payload type `0x06`).
+* From Epoch 4.1, every new contract must deploy as Clarity 7. You cannot deploy a new contract with an older Clarity version, and nodes reject a deploy that sets a Clarity version. Contracts deployed earlier keep their version.
+* 7.8.0 has no `Clarity7` member.
 
-[**Reference Link**](https://github.com/stx-labs/stacks.js/blob/6101c99efe5a9616ce7e16cef68e28fd10676e7e/packages/transactions/src/constants.ts#L50-L62)
+[**Reference Link**](https://github.com/stx-labs/stacks.js/blob/d0b9f148cf2a52cef665cb7d2787dc160e0c5300/packages/transactions/src/constants.ts#L42-L55)
 
 ***
 

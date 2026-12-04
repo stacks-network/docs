@@ -10,7 +10,6 @@ Constructs an unsigned smart contract deployment transaction. Use this when you 
 import {
   makeUnsignedContractDeploy,
   TransactionSigner,
-  ClarityVersion,
 } from '@stacks/transactions';
 
 const codeBody = `
@@ -25,7 +24,6 @@ const transaction = await makeUnsignedContractDeploy({
   network: 'testnet',
   fee: 10000n,
   nonce: 0n,
-  clarityVersion: ClarityVersion.Clarity3,
 });
 
 // Sign later
@@ -35,11 +33,12 @@ signer.signOrigin('b244296d5907de9864c0b0d51f98a13c52890be0404e83f273144004b8187
 
 #### Notes
 
-- Use `makeContractDeploy` if you have the private key and want to sign in one step.
-- If `fee` is omitted, the fee is estimated automatically.
-- If `nonce` is omitted, the nonce is fetched automatically.
+* Use `makeContractDeploy` if you have the private key and want to sign in one step.
+* Leave `clarityVersion` unset. From `@stacks/transactions` 7.8.0 the builder then makes an unversioned deploy (payload type `0x01`), and the node applies the current epoch's default Clarity version. The option is deprecated; setting it makes a versioned deploy (payload type `0x06`).
+* If `fee` is omitted, the fee is estimated automatically.
+* If `nonce` is omitted, the nonce is fetched automatically.
 
-**[Reference Link](https://github.com/stx-labs/stacks.js/tree/main/packages/transactions/src/builders.ts#L313)**
+[**Reference Link**](https://github.com/stx-labs/stacks.js/blob/d0b9f148cf2a52cef665cb7d2787dc160e0c5300/packages/transactions/src/builders.ts#L325)
 
 ***
 
@@ -77,6 +76,7 @@ type UnsignedMultiSigContractDeployOptions = BaseContractDeployOptions & Unsigne
 type BaseContractDeployOptions = {
   contractName: string;
   codeBody: string;
+  /** Deprecated. Sets the Clarity version (versioned deploy). Leave unset. */
   clarityVersion?: ClarityVersion;
   postConditions?: PostCondition[];
   postConditionMode?: PostConditionMode;
