@@ -7,7 +7,7 @@ description: >-
 # Stacks 4.1 Upgrade Guide
 
 {% hint style="warning" %}
-Every Stacks node, miner and signer operator must run `4.1.0` before Epoch 4.1 activates on mainnet at Bitcoin block 979,500, expected around December 9, 2026. A node or signer still on 4.0.x diverges from the network at that block.
+Every Stacks node, miner and signer operator must run `4.1.0` before Epoch 4.1 activates on mainnet at Bitcoin block 979,500. At about 10 minutes per Bitcoin block, that is around December 9, 2026. A node still on 4.0.x diverges from the network at that block.
 {% endhint %}
 
 * **Audience:** Stacks node, miner, signer and API operators
@@ -47,7 +47,7 @@ Both print `4.1.0 (982320e, release build, ...)`.
 The 4.0.6 upgrade notes also apply:
 
 * Upgrade the `stacks-node` before its signer, or both together. The 4.1.0 signer relies on the node's `GET /v3/blocks/{block_id}/view` endpoint and the `canonical` field on `/v3/sortitions`. Against an older node it stays safe but cannot release a block that a Bitcoin fork orphaned, which can stall a tenure after a reorg.
-* On first start the node migrates its MARF databases, and you cannot roll back to 4.0.5 or earlier afterwards. Older binaries, including chainstate inspection and snapshot tools, cannot open the migrated databases, even read-only. Back up the chainstate directory first if you need a way back.
+* On first start the node migrates its MARF databases, and you cannot roll back to 4.0.5 or earlier afterwards. Older binaries, including chainstate inspection and snapshot tools, cannot open the migrated databases, even read-only. If you need a way back, back up the chainstate directory before you start 4.1.0.
 
 From 4.0.4 or earlier, the 4.0.5 config removals also apply. The node refuses to start with an `unknown field` error while its config sets `rpc_ssl`, `commit_anchor_block_within`, `node.name`, `max_microblocks`, `chain_liveness_poll_time_secs`, `max_neighbors_per_host`, `max_clients_per_host`, `soft_max_neighbors_per_host` or `full_inv_sync_interval`. `[burnchain] mode` is required. The signer no longer accepts `network = "mocknet"`.
 
@@ -74,8 +74,8 @@ Mainnet nodes take their epoch heights from the binary, so mainnet configs need 
 
 ### What changes at activation
 
-* **Miner commits.** From reward cycle 150, which starts at Bitcoin block 981,050, the PoX-5 recipient in a block-commit is the sBTC v2 deposit address, a Taproot k-of-n multisig built from the sBTC registry's signer set and signature threshold. Cycle 149, in progress at activation, keeps the v1 address. If the registry returns no usable signer set, that cycle's commits pay the standard burn address. The node derives the address. [Verify Miner](../run-a-miner/verify-miner.md) shows how to check your commits.
-* **Contract deploys.** From Epoch 4.1, every new contract must deploy as Clarity 7. You cannot deploy a new contract with an older Clarity version. Deploy with the unversioned `SmartContract` payload; the node rejects a `VersionedSmartContract` deploy, whichever version it names. Clarinet 4.2.0 and `@stacks/transactions` 7.8.0 send `SmartContract`.
+* **Miner commits.** From reward cycle 150, which starts at Bitcoin block 981,050, the PoX-5 recipient in a block-commit is the sBTC v2 deposit address. That address is a Taproot k-of-n multisig built from the sBTC registry's signer set and signature threshold. Cycle 149, in progress at activation, keeps the v1 address. If the registry returns no usable signer set, that cycle's commits pay the standard burn address. The node derives the address. [Verify Miner](../run-a-miner/verify-miner.md) shows how to check your commits.
+* **Contract deploys.** From Epoch 4.1, every new contract must deploy as Clarity 7. You cannot deploy a new contract with an older Clarity version. Deploy with the unversioned `SmartContract` payload. The node rejects a `VersionedSmartContract` deploy, whichever version it names. Clarinet 4.2.0 and `@stacks/transactions` 7.8.0 send `SmartContract`.
 * **Bitcoin operations.** The node rejects `stack-stx`, `delegate-stx` and `vote-for-aggregate-key` operations mined from Epoch 4.1. `transfer-stx` and `pre-stx` are unaffected.
 
 Epoch 4.1 does not change emissions or tokenomics. Stakers do not need to re-enroll, and sBTC deposits and withdrawals are unaffected.
