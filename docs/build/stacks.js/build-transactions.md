@@ -100,7 +100,7 @@ console.log('Transaction ID:', result.txid);
 **Smart contract deployment**
 
 ```ts
-import { makeContractDeploy, ClarityVersion } from '@stacks/transactions';
+import { makeContractDeploy, broadcastTransaction } from '@stacks/transactions';
 
 const contractCode = `
 (define-public (say-hello)
@@ -112,13 +112,12 @@ const transaction = await makeContractDeploy({
   codeBody: contractCode,
   senderKey: 'your-private-key-hex',
   network: 'testnet',
-  clarityVersion: ClarityVersion.Clarity6,
 });
 
 const result = await broadcastTransaction({ transaction });
 ```
 
-Set `clarityVersion` explicitly. If the option is left out, `makeContractDeploy` fills in `ClarityVersion.Clarity4` and the contract deploys as Clarity 4.
+Leave `clarityVersion` unset. From `@stacks/transactions` 7.8.0, `makeContractDeploy` then builds an unversioned deploy, and the node applies the current epoch's default Clarity version. Earlier releases fill in `ClarityVersion.Clarity4` when the option is missing, and 7.8.0 deprecates the option. From Epoch 4.1, every new contract must deploy as Clarity 7. You cannot deploy a new contract with an older Clarity version, and the node rejects any deploy that sets a Clarity version. Testnet entered Epoch 4.1 at burn block 45,300; mainnet enters it at Bitcoin block 979,500.
 {% endstep %}
 
 {% step %}

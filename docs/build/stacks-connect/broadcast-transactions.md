@@ -88,7 +88,6 @@ async function deployContract() {
   const response = await request('stx_deployContract', {
     name: 'my-contract',
     clarityCode: codeBody,
-    clarityVersion: 4,
     network: 'devnet' // or "testnet", "mainnet"
   });
 
