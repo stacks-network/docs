@@ -298,6 +298,26 @@ value from `as-contract?` (nested responses are error-prone). Returns:
     (try! (stx-transfer? u50 tx-sender recipient))
   )
 ) ;; Returns (err u128)
+;; `with-ft` takes three arguments: the contract that defines the token,
+;; the token name used in `define-fungible-token`, and the maximum amount.
+(define-fungible-token stackaroo)
+(ft-mint? stackaroo u200 current-contract)
+(let ((recipient tx-sender))
+  (as-contract? ((with-ft current-contract "stackaroo" u100))
+    (try! (ft-transfer? stackaroo u100 tx-sender recipient))
+  )
+) ;; Returns (ok true)
+(let ((recipient tx-sender))
+  (as-contract? ((with-ft current-contract "stackaroo" u50))
+    (try! (ft-transfer? stackaroo u100 tx-sender recipient))
+  )
+) ;; Returns (err u0)
+;; Multiple allowances are listed together inside the outer parentheses.
+(let ((recipient tx-sender))
+  (as-contract? ((with-stx u100) (with-ft current-contract "stackaroo" u50))
+    (try! (ft-transfer? stackaroo u50 tx-sender recipient))
+  )
+) ;; Returns (ok true)
 ```
 
 ***
@@ -669,6 +689,10 @@ Note: This function is only available starting with Stacks 2.1.
 ***
 
 ## concat
+
+{% hint style="info" %}
+Beginning in Epoch 4.1, `concat` fails the transaction with a `ValueTooLarge` error when a buffer or string result would be larger than the maximum Clarity value size. Lists already fail this way in earlier epochs.
+{% endhint %}
 
 Introduced in: **Clarity 1**
 
@@ -1258,6 +1282,10 @@ The `func` argument must be a literal function name.
 
 ## from-consensus-buff?
 
+{% hint style="info" %}
+Beginning in Epoch 4.1, `from-consensus-buff?` returns `none` for a tuple that repeats a field or lacks a declared field, and for a contract principal whose name is longer than 40 bytes.
+{% endhint %}
+
 Introduced in: **Clarity 2**
 
 **input:** `type-signature(t), buff`\
@@ -1270,9 +1298,6 @@ buffer into a Clarity value, using the SIP-005 serialization of the
 Clarity value. The type that `from-consensus-buff?` tries to deserialize
 into is provided by the first parameter to the function. If it fails
 to deserialize the type, the method returns `none`.
-
-Starting in Stacks 4.1, a buffer containing a contract principal whose name is
-longer than 40 characters fails to deserialize, and the method returns `none`.
 
 **example:**
 
@@ -1508,7 +1533,7 @@ Stacks block at the given Stacks chain height.
 - `id-header-hash`: This property returns a `(buff 32)` value containing the _index block hash_ of a Stacks block.   This hash is globally unique, and is derived
 from the block hash and the history of accepted PoX operations.  This is also the block hash value you would pass into `(at-block)`.
 
-- `header-hash`: This property returns a `(buff 32)` value containing the header hash of a Stacks block, given a Stacks chain height.  **WARNING* this hash is
+- `header-hash`: This property returns a `(buff 32)` value containing the header hash of a Stacks block, given a Stacks chain height.  **WARNING** this hash is
 not guaranteed to be globally unique, since the same Stacks block can be mined in different PoX forks.  If you need global uniqueness, you should use `id-header-hash`.
 
 - `miner-address`: This property returns a `principal` value corresponding to the miner of the given block.  **WARNING** In Stacks 2.1, this is not guaranteed to
@@ -1604,7 +1629,7 @@ are as follows:
 - `id-header-hash`: This property returns a `(buff 32)` value containing the _index block hash_ of a Stacks block.   This hash is globally unique, and is derived
 from the block hash and the history of accepted PoX operations.  This is also the block hash value you would pass into `(at-block)`.
 
-- `header-hash`: This property returns a `(buff 32)` value containing the header hash of a Stacks block, given a Stacks chain height.  **WARNING* this hash is
+- `header-hash`: This property returns a `(buff 32)` value containing the header hash of a Stacks block, given a Stacks chain height.  **WARNING** this hash is
 not guaranteed to be globally unique, since the same Stacks block can be mined in different PoX forks.  If you need global uniqueness, you should use `id-header-hash`.
 
 - `time`: This property returns a `uint` value of the block header time field. This is a Unix epoch timestamp in seconds
@@ -2611,6 +2636,10 @@ Note: This function is only available starting with Stacks 2.1.
 
 ## principal-destruct?
 
+{% hint style="info" %}
+Beginning in Epoch 4.1, `principal-destruct?` aborts the transaction with a runtime error when given a contract principal whose name is longer than 40 bytes. Such principals can only have been created before Epoch 4.1.
+{% endhint %}
+
 Introduced in: **Clarity 2**
 
 **input:** `principal`\
@@ -2640,10 +2669,6 @@ returns the pair as its `err` value.
 In both cases, the value itself is a tuple containing three fields: a `version` value as a `(buff 1)`,
 a `hash-bytes` value as a `(buff 20)`, and a `name` value as an `(optional (string-ascii 40))`.  The `name`
 field will only be `(some ..)` if the principal is a contract principal.
-
-Starting in Stacks 4.1, if the contract name is longer than 40 characters, this function
-aborts the transaction with a runtime error. Such principals can only have been created
-before Stacks 4.1.
 
 Note: This function is only available starting with Stacks 2.1.
 
@@ -2708,6 +2733,10 @@ nodes configured for development (as opposed to production mining nodes), this f
 
 ## replace-at?
 
+{% hint style="info" %}
+Beginning in Epoch 4.1, contract analysis rejects a buffer or string element that is empty at analysis time. An element that is empty at runtime fails the transaction, and the transaction is still included in the block.
+{% endhint %}
+
 Introduced in: **Clarity 2**
 
 **input:** `sequence_A, uint, A`\
@@ -2736,6 +2765,10 @@ If the provided index is out of bounds, this function returns `none`.
 ***
 
 ## restrict-assets?
+
+{% hint style="info" %}
+Beginning in Epoch 4.1, `restrict-assets?` with a `with-all-assets-unsafe` allowance fails before running its body, and the transaction is still included in the block.
+{% endhint %}
 
 Introduced in: **Clarity 4**
 

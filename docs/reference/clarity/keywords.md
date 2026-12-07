@@ -171,7 +171,7 @@ Represents the _none_ option indicating no value for a given optional (analogous
 example:
 
 ```clarity
-(define-public (only-if-positive (a int))
+(define-read-only (only-if-positive (a int))
   (if (> a 0)
       (some a)
       none))
@@ -218,7 +218,7 @@ not available with `get-stacks-block-info?`.
 example:
 
 ```clarity
-(>= stacks-block-time u1755820800) ;; returns true if current block timestamp is at or after 2025-07-22.
+(>= stacks-block-time u1753142400) ;; returns true if current block timestamp is at or after 2025-07-22.
 ```
 
 ***
@@ -250,12 +250,12 @@ output: `uint`
 description:
 
 Returns the number of tenures that have passed.
-At the start of epoch 3.0, `tenure-height` will return the same value as `block-height`, then it will continue to increase as each tenures passes.
+At the start of epoch 3.0, `tenure-height` will return the same value as `block-height`, then it will continue to increase as each tenure passes.
 
 example:
 
 ```clarity
-(< tenure-height u140000) ;; returns true if the current tenure-height has passed 140,000 blocks.
+(> tenure-height u140000) ;; returns true if the current tenure-height has passed 140,000 tenures.
 ```
 
 ***
