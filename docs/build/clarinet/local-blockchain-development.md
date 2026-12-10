@@ -210,7 +210,7 @@ disable_stacks_api = false
 
 ### Epoch configuration
 
-Devnet activates each Stacks epoch at a Bitcoin block height set under `[devnet]` in `settings/Devnet.toml`. These are the Clarinet v3.24.1 defaults; a key you leave out takes the default.
+Devnet activates each Stacks epoch at a Bitcoin block height set under `[devnet]` in `settings/Devnet.toml`. These are the [Clarinet v4.3.0](https://github.com/stx-labs/clarinet/releases/tag/v4.3.0) defaults. A key you leave out takes the default.
 
 ```toml
 [devnet]
@@ -227,13 +227,14 @@ epoch_3_2 = 146
 epoch_3_3 = 148
 epoch_3_4 = 150
 epoch_4_0 = 162   # PoX-5 and Clarity 6
+epoch_4_1 = 170   # Clarity 7
 ```
 
 Devnet's PoX cycle is 20 Bitcoin blocks long with a 5-block prepare phase, starting at block 100. `epoch_3_0` has to fall inside a reward phase; Clarinet refuses to start otherwise and names the offending height in the error.
 
-By default `clarinet devnet start` restores an embedded snapshot taken after the first Epoch 4.0 Stacks block, so the chain is in Epoch 4.0 with `pox-5` deployed as soon as the dashboard shows the network ready. Changing any `epoch_*` height makes the snapshot unusable; Clarinet prints which fields differ from the snapshot and boots from genesis instead, which takes longer because every epoch transition is mined live. `--from-genesis` forces that path without editing the file.
+By default `clarinet devnet start` restores an embedded snapshot taken after the first Epoch 4.0 Stacks block, so the chain is in Epoch 4.0 with `pox-5` deployed as soon as the dashboard shows the network ready. Devnet then enters Epoch 4.1 at Bitcoin block 170. Changing any `epoch_*` height makes the snapshot unusable; Clarinet prints which fields differ from the snapshot and boots from genesis instead, which takes longer because every epoch transition is mined live. `--from-genesis` forces that path without editing the file.
 
-To test against PoX-5 on Devnet, keep the defaults. To test a contract's behavior across an epoch boundary, raise `epoch_4_0` so the contract deploys before it, then watch the transition in the `--no-dashboard` logs.
+To test against PoX-5 and Epoch 4.1 on Devnet, keep the defaults. To test a contract's behavior across the Epoch 4.1 boundary, raise `epoch_4_1` so the contract deploys before it, then watch the transition in the `--no-dashboard` logs.
 
 {% hint style="info" %}
 Devnet accounts carry an `sbtc_balance` next to `balance` in `settings/Devnet.toml` (1,000,000,000 sats for the generated wallets). Devnet funds each account's `sbtc_balance` on both snapshot and genesis boots, so sBTC-backed bond tests have a balance to draw on.
@@ -241,14 +242,14 @@ Devnet accounts carry an `sbtc_balance` next to `balance` in `settings/Devnet.to
 
 ### Custom node/signer images
 
-Clarinet runs Devnet with a pinned tag for each Docker image. Clarinet v3.24.1 uses:
+Clarinet runs Devnet with a pinned tag for each Docker image. Clarinet v4.3.0 uses:
 
-* stacks node: `ghcr.io/stacks-network/stacks-core:4.0.1-alpine`
-* stacks signer: `ghcr.io/stacks-network/stacks-signer:4.0.1-alpine`
+* stacks node: `ghcr.io/stacks-network/stacks-core:4.1.0-alpine`
+* stacks signer: `ghcr.io/stacks-network/stacks-signer:4.1.0-alpine`
 
-Keep the defaults unless you are testing a node build. The Clarinet release pins the image that matches its epoch defaults; an older node image cannot reach `epoch_4_0`.
+Keep the defaults unless you are testing a node build. The Clarinet release pins the image that matches its epoch defaults. A node image older than 4.1.0 does not apply every Epoch 4.1 rule.
 
-To run other images, set `stacks_node_image_url` and `stacks_signer_image_url` under `[devnet]` in `settings/Devnet.toml`. This example runs the stacks-core 4.0.4 release in its Debian build, pinned by digest so the image cannot change under the same tag:
+To run other images, set `stacks_node_image_url` and `stacks_signer_image_url` under `[devnet]` in `settings/Devnet.toml`. This example runs the stacks-core 4.1.0 release in its Debian build, pinned by digest so the image cannot change under the same tag:
 
 ```toml
 # settings/Devnet.toml
@@ -259,13 +260,13 @@ deployment_fee_rate = 10
 # ...
 
 [devnet]
-# stacks-core 4.0.4 (Debian)
-stacks_node_image_url = "ghcr.io/stacks-network/stacks-core@sha256:a35bf7468139469c3da248f37396d59eed51f9c4df86a9b28df73814d13d38fa"
-# stacks-signer 4.0.4 (Debian)
-stacks_signer_image_url = "ghcr.io/stacks-network/stacks-signer@sha256:af346187bc779d75daef47baaa12a0ece7fda78b5357f338d2db5536dd176608"
+# stacks-core 4.1.0 (Debian)
+stacks_node_image_url = "ghcr.io/stacks-network/stacks-core@sha256:cfed9f75fac76b76247da59cd9a2479123e1243dae083e20c8248e3d875a1fb2"
+# stacks-signer 4.1.0 (Debian)
+stacks_signer_image_url = "ghcr.io/stacks-network/stacks-signer@sha256:5fbccfed4bc5ae9b3175fa52c4169ae17da271be9e5662ee14c6d5f17a1fcc28"
 ```
 
-For the Alpine builds of the same release, use the `4.0.4-alpine` tags (`ghcr.io/stacks-network/stacks-core:4.0.4-alpine` and `ghcr.io/stacks-network/stacks-signer:4.0.4-alpine`).
+The Alpine builds of the same release are the defaults listed above.
 
 Clarinet does not compare the image when it decides whether to restore its snapshot: the check covers the `epoch_*` heights, the signer keys, and the stacking orders. A custom image therefore still starts from the snapshot embedded in the Clarinet release. Add `--from-genesis` to boot the custom image from genesis instead.
 
@@ -278,7 +279,7 @@ Clarinet does not compare the image when it decides whether to restore its snaps
 ```
 git clone git@github.com:stacks-network/stacks-core.git
 cd stacks-core
-git checkout 4.0.4
+git checkout 4.1.0
 ```
 
 * Build the Docker image `stacks-node:local`:

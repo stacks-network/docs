@@ -189,12 +189,12 @@ contract_id = 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token'
 [contracts.main]
 path = 'contracts/main.clar'
 clarity_version = 7
-epoch = '4.1'
+epoch = 'latest'
 
 [contracts.nft]
 path = 'contracts/nft.clar'
 clarity_version = 7
-epoch = '4.1'
+epoch = 'latest'
 
 [repl.remote_data]
 enabled = true

@@ -56,7 +56,7 @@ A read-only function that returns an output once it is proven to be in the Bitco
 
 {% code title="btc-inclusion.clar" %}
 ```clarity
-;; Clarinet.toml: clarity_version = 7, epoch = "4.1"
+;; Clarinet.toml: clarity_version = 7, epoch = "latest"
 (define-constant ERR_BAD_HEADER (err u100))
 (define-constant ERR_HEADER_NOT_IN_CHAIN (err u101))
 (define-constant ERR_TX_NOT_IN_BLOCK (err u102))

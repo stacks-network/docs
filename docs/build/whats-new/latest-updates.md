@@ -16,7 +16,7 @@ SIP-046 activated at Bitcoin block 979,500 on December 10, 2026. Epoch 4.1 ships
 
 * New contracts must deploy as Clarity 7. You cannot deploy a new contract with an older Clarity version. Deploy with the unversioned `SmartContract` payload, which Clarinet 4.2.0 and `@stacks/transactions` 7.8.0 send. Contracts deployed earlier keep their version and execute unchanged.
 * Clarity 7 analysis rejects some code that earlier versions accepted, such as calls with the wrong number of arguments. [Epoch 4.1 Consensus Changes](https://app.gitbook.com/s/GVj1Z9vMuEOMe7oH7Wnq/epoch-4-1-consensus-changes) has the full list.
-* [Clarinet 4.2.0](https://github.com/stx-labs/clarinet/releases/tag/v4.2.0) still defaults to Epoch 4.0 and Clarity 6. To check a contract under Clarity 7, set `epoch = "4.1"` and `clarity_version = 7` for it in `Clarinet.toml`, then run `clarinet check`.
+* [Clarinet 4.3.0](https://github.com/stx-labs/clarinet/releases/tag/v4.3.0) defaults new contracts to Epoch 4.1 and Clarity 7, and `epoch = "latest"` now resolves to 4.1. Clarinet warns about any contract that sets an older `clarity_version`.
 * A contract-call transaction that targets a `define-read-only` function now fails with `NoSuchPublicFunction`.
 
 </details>
