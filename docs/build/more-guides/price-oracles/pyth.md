@@ -166,7 +166,6 @@ Below are how the contracts and mainfest files are setup in this example Clarine
 name = 'clarity-contracts'
 description = ''
 authors = []
-telemetry = false
 cache_dir = './.cache'
 
 [[project.requirements]]
@@ -189,13 +188,13 @@ contract_id = 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token'
 
 [contracts.main]
 path = 'contracts/main.clar'
-clarity_version = 4
-epoch = 'latest'
+clarity_version = 7
+epoch = '4.1'
 
 [contracts.nft]
 path = 'contracts/nft.clar'
-clarity_version = 4
-epoch = 'latest'
+clarity_version = 7
+epoch = '4.1'
 
 [repl.remote_data]
 enabled = true
@@ -214,7 +213,7 @@ The walkthrough below will use a example contract that will mint an NFT in excha
 {% step %}
 #### Verify and update the BTC price feed
 
-We'll open up our function by accepting a `(price-feed-bytes (buff 8192))` parameter. This `price-feed-bytes` is in reference to a VAA message payload. Later in this guide we'll show you how to fetch this payload on the front end.&#x20;
+We'll open up our function by accepting a `(price-feed-bytes (buff 8192))` parameter. This `price-feed-bytes` is in reference to a VAA message payload. Later in this guide we'll show you how to fetch this payload on the front end.
 
 You'll notice in the Clarity snippet below we open up `let` bindings of our function to:
 
@@ -328,7 +327,7 @@ Be sure you've enabled mainnet simulation in your manifest file. See the Clarine
 {% step %}
 #### Set \`tx\_sender\` to a mainnet address
 
-In the Clarinet console run: `::set_tx_sender <mainnet-address>`     &#x20;
+In the Clarinet console run: `::set_tx_sender <mainnet-address>`
 
 You'll want to grab a `<mainnet-address>` that most likely has over $100 of sBTC. This is so we can have a simulation of being able to mint the NFT. Then switch the `tx_sender` context so that we can have _that_ mainnet address simulate calling our contract.
 {% endstep %}
@@ -336,7 +335,7 @@ You'll want to grab a `<mainnet-address>` that most likely has over $100 of sBTC
 {% step %}
 #### Call \`join-the-benjamin-club\` with a VAA payload
 
-In the Clarinet console run: `(contract-call? 'SP1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRCBGD7R.main join-the-benjamin-club <vaa-payload-hex>)`&#x20;
+In the Clarinet console run: `(contract-call? 'SP1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRCBGD7R.main join-the-benjamin-club <vaa-payload-hex>)`
 
 Pass in a valid VAA payload into the `join-the-benjamin-club` function. If everything passes, you should see the events emitted from the contract along with an `(ok u1)` response.
 
@@ -459,7 +458,7 @@ const response = await request("stx_callContract", {
 });
 ```
 
-If you noticed, we set a post-condition statement of our user transferring less than or equal to 1 uSTX, which is 0.000001 STX. This is because the `verify-and-update-price-feeds` of the `.pyth-oracle-v4` contract applies a fee for this.&#x20;
+If you noticed, we set a post-condition statement of our user transferring less than or equal to 1 uSTX, which is 0.000001 STX. This is because the `verify-and-update-price-feeds` of the `.pyth-oracle-v4` contract applies a fee for this.
 
 Setting a separate post-condition statement on the actual sbtc token transfer in our example will also be needed. Beforehand, you could invoke the `decode-price-feeds` function with the `latestVaaHex` to simply have the contained price data decoded and returned. From there you could pre-determine the estimated amount of sbtc tokens to be transferred and set in a separate post-condition.
 
@@ -469,4 +468,4 @@ Setting a separate post-condition statement on the actual sbtc token transfer in
 
 * \[[Hiro YT](https://youtu.be/eybqQVRh_hw?si=uwlpiZq36Ad7bBb0)] How To Pull Real-Time Price Data in Your Clarity Smart Contracts (Using Pyth)
 * \[[Pyth Docs](https://docs.pyth.network/price-feeds/core/use-real-time-data/pull-integration/stacks)] How to Use Real-Time Data in Stacks Applications
-* \[[Hiro Blog](https://www.hiro.so/blog/new-oracle-alert-pyth-integration-with-stacks)] New Oracle Alert: Pyth Integration With Stacks&#x20;
+* \[[Hiro Blog](https://www.hiro.so/blog/new-oracle-alert-pyth-integration-with-stacks)] New Oracle Alert: Pyth Integration With Stacks

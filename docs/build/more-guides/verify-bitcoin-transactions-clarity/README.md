@@ -7,7 +7,7 @@ description: Trustlessly validate Bitcoin data on-chain.
 <div data-with-frame="true"><figure><img src="../../.gitbook/assets/bitcoin-clarity.png" alt=""><figcaption></figcaption></figure></div>
 
 {% hint style="info" %}
-Contracts on Clarity 6 (Epoch 4.0 and later) can use the native `get-bitcoin-tx-output?` and `verify-merkle-proof` with no external dependency; see [Native verification in Clarity 6](./#native-verification-in-clarity-6). Contracts on earlier Clarity versions, and existing integrations, use `clarity-bitcoin-lib-v7` at `SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9.clarity-bitcoin-lib-v7`, which the rest of this guide walks through.
+Contracts on Clarity 6 and later (Epoch 4.0 and later) can use the native `get-bitcoin-tx-output?` and `verify-merkle-proof` with no external dependency; see [Native verification in Clarity 6](./#native-verification-in-clarity-6). Contracts on earlier Clarity versions, and existing integrations, use `clarity-bitcoin-lib-v7` at `SP2PABAF9FTAJYNFZH93XENAJ8FVY99RRM50D2JG9.clarity-bitcoin-lib-v7`, which the rest of this guide walks through.
 {% endhint %}
 
 ## Intro
@@ -56,7 +56,7 @@ A read-only function that returns an output once it is proven to be in the Bitco
 
 {% code title="btc-inclusion.clar" %}
 ```clarity
-;; Clarinet.toml: clarity_version = 6, epoch = "latest"
+;; Clarinet.toml: clarity_version = 7, epoch = "4.1"
 (define-constant ERR_BAD_HEADER (err u100))
 (define-constant ERR_HEADER_NOT_IN_CHAIN (err u101))
 (define-constant ERR_TX_NOT_IN_BLOCK (err u102))

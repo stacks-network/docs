@@ -4,6 +4,35 @@ description: Check out the latest Stacks developer updates
 
 # Latest Updates
 
+### Stacks 4.1 and Clarity 7 are live
+
+_December 10th, 2026_
+
+SIP-046 activated at Bitcoin block 979,500 on December 10, 2026. Epoch 4.1 ships Clarity 7, moves miner commits to the sBTC v2 deposit address, and rejects three defunct Bitcoin operations. [Epoch 4.1 Consensus Changes](https://app.gitbook.com/s/GVj1Z9vMuEOMe7oH7Wnq/epoch-4-1-consensus-changes) lists every change.
+
+<details>
+
+<summary>For builders</summary>
+
+* New contracts must deploy as Clarity 7. You cannot deploy a new contract with an older Clarity version. Deploy with the unversioned `SmartContract` payload, which Clarinet 4.2.0 and `@stacks/transactions` 7.8.0 send. Contracts deployed earlier keep their version and execute unchanged.
+* Clarity 7 analysis rejects some code that earlier versions accepted, such as calls with the wrong number of arguments. [Epoch 4.1 Consensus Changes](https://app.gitbook.com/s/GVj1Z9vMuEOMe7oH7Wnq/epoch-4-1-consensus-changes) has the full list.
+* [Clarinet 4.2.0](https://github.com/stx-labs/clarinet/releases/tag/v4.2.0) still defaults to Epoch 4.0 and Clarity 6. To check a contract under Clarity 7, set `epoch = "4.1"` and `clarity_version = 7` for it in `Clarinet.toml`, then run `clarinet check`.
+* A contract-call transaction that targets a `define-read-only` function now fails with `NoSuchPublicFunction`.
+
+</details>
+
+<details>
+
+<summary>For node and signer operators</summary>
+
+* Run [stacks-core 4.1.0](https://github.com/stacks-network/stacks-core/releases/tag/4.1.0) or later. A node on 4.0.x diverged from the network at block 979,500. The [Stacks 4.1 Upgrade Guide](https://app.gitbook.com/s/4cpTb2lbw0LAOuMHrvhA/run-a-signer/stacks-4-1-upgrade-guide) has the steps.
+* From reward cycle 150 (Bitcoin block 981,050), block-commits pay the sBTC v2 deposit address. See [Verify Miner](https://app.gitbook.com/s/4cpTb2lbw0LAOuMHrvhA/run-a-miner/verify-miner).
+* Upgrade the Stacks Blockchain API to [v9.10.1](https://github.com/hirosystems/stacks-blockchain-api/releases/tag/v9.10.1) or later.
+
+</details>
+
+***
+
 ### Bitcoin Staking and Clarity 6 are live
 
 _October 14th, 2026_
