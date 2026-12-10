@@ -1,23 +1,23 @@
 ---
 description: >-
-  Upgrade guide for Stacks node, signer, miner and API operators. Required
-  release 4.1.0, before Epoch 4.1 activates at Bitcoin block 979,500.
+  Upgrade guide for Stacks node, signer, miner and API operators. Epoch 4.1
+  activated at Bitcoin block 979,500 and requires stacks-core 4.1.0.
 ---
 
 # Stacks 4.1 Upgrade Guide
 
 {% hint style="warning" %}
-Every Stacks node, miner and signer operator must run `4.1.0` before Epoch 4.1 activates on mainnet at Bitcoin block 979,500. At about 10 minutes per Bitcoin block, that is around December 9, 2026. A node still on 4.0.x diverges from the network at that block.
+Epoch 4.1 activated on mainnet at Bitcoin block 979,500 on December 10, 2026. Every Stacks node, miner and signer must run `4.1.0`. A node still on 4.0.x diverged from the network at that block.
 {% endhint %}
 
 * **Audience:** Stacks node, miner, signer and API operators
 * **Required release:** [`stacks-core` 4.1.0](https://github.com/stacks-network/stacks-core/releases/tag/4.1.0)
-* **Activation:** Bitcoin block 979,500 on mainnet, set by SIP-046. Testnet activated at burn block 45,300.
-* **Last updated:** December 4, 2026
+* **Activation:** Bitcoin block 979,500 on mainnet on December 10, 2026, set by SIP-046. Burn block 45,300 on testnet on December 3, 2026.
+* **Last updated:** December 10, 2026
 
 ### Upgrade the node and the signer
 
-Run both `stacks-node` and `stacks-signer` 4.1.0 before Bitcoin block 979,500. 4.1.0 works with chainstate directories from 4.0.x, so the node does not need to resync.
+Run both `stacks-node` and `stacks-signer` 4.1.0. 4.1.0 works with chainstate directories from 4.0.x, so the node does not need to resync.
 
 Docker images, pinned by index digest:
 
@@ -57,7 +57,7 @@ Upgrade the Stacks Blockchain API to [v9.10.1](https://github.com/hirosystems/st
 
 ### Testnet
 
-Epoch 4.1 activated on testnet at burn block 45,300. The testnet epoch schedule comes from the `[[burnchain.epochs]]` entries in each node's config file, not from the binary. A testnet node needs both of these, together:
+Epoch 4.1 activated on testnet at burn block 45,300 on December 3, 2026. The testnet epoch schedule comes from the `[[burnchain.epochs]]` entries in each node's config file, not from the binary. A testnet node needs both of these, together:
 
 1. Run `4.1.0`.
 2. Add this entry after the existing `4.0` entry, then restart:
@@ -72,13 +72,15 @@ A 4.1.0 testnet node without the entry exits at startup with `FATAL: no Epoch41 
 
 Mainnet nodes take their epoch heights from the binary, so mainnet configs need no change.
 
-### What changes at activation
+### What changed at activation
 
 * **Miner commits.** From reward cycle 150, which starts at Bitcoin block 981,050, the PoX-5 recipient in a block-commit is the sBTC v2 deposit address. That address is a Taproot k-of-n multisig built from the sBTC registry's signer set and signature threshold. Cycle 149, in progress at activation, keeps the v1 address. If the registry returns no usable signer set, that cycle's commits pay the standard burn address. The node derives the address. [Verify Miner](../run-a-miner/verify-miner.md) shows how to check your commits.
 * **Contract deploys.** From Epoch 4.1, every new contract must deploy as Clarity 7. You cannot deploy a new contract with an older Clarity version. Deploy with the unversioned `SmartContract` payload. The node rejects a `VersionedSmartContract` deploy, whichever version it names. Clarinet 4.2.0 and `@stacks/transactions` 7.8.0 send `SmartContract`.
 * **Bitcoin operations.** The node rejects `stack-stx`, `delegate-stx` and `vote-for-aggregate-key` operations mined from Epoch 4.1. `transfer-stx` and `pre-stx` are unaffected.
 
-Epoch 4.1 does not change emissions or tokenomics. Stakers do not need to re-enroll, and sBTC deposits and withdrawals are unaffected.
+Epoch 4.1 did not change emissions or tokenomics. Stakers did not need to re-enroll, and sBTC deposits and withdrawals were unaffected.
+
+Every consensus change in Epoch 4.1 is listed on [Epoch 4.1 Consensus Changes](https://docs.stacks.co/reference/epoch-4-1-consensus-changes).
 
 ### References
 

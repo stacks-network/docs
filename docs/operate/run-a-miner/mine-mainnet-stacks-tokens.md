@@ -7,7 +7,7 @@ For more on the technical details of mining, please review the mining guide.
 The following is an abridged version of the [walkthrough here](https://github.com/stacksfoundation/miner-docs), written for a Linux system. If you're on Windows or MacOS, there will be some slight modifications needed (PR's welcome!).
 
 {% hint style="warning" %}
-**Epoch 4.1:** Run `stacks-core` [4.1.0](https://github.com/stacks-network/stacks-core/releases/tag/4.1.0) before Epoch 4.1 activates at Bitcoin block 979,500. At about 10 minutes per Bitcoin block, that is around December 9, 2026. A miner on 4.0.x diverges at that block. See the [Stacks 4.1 Upgrade Guide](../run-a-signer/stacks-4-1-upgrade-guide.md).
+**Epoch 4.1:** Epoch 4.1 activated at Bitcoin block 979,500 on December 10, 2026. Run `stacks-core` [4.1.0](https://github.com/stacks-network/stacks-core/releases/tag/4.1.0) or later. A miner still on 4.0.x diverged from the network at that block. See the [Stacks 4.1 Upgrade Guide](../run-a-signer/stacks-4-1-upgrade-guide.md).
 
 From reward cycle 150 (Bitcoin block 981,050), your commit's PoX-5 output pays the sBTC v2 deposit address, a Taproot multisig of the sBTC signer set. The node derives it for you. [Verify Miner](verify-miner.md) shows how to check your commits.
 

@@ -28,7 +28,14 @@ If the miner won a sortition, the corresponding Stacks address will create a ten
 
 ### Check the commit output against the expected address
 
-The vout 1 address is derived once per reward cycle from the sBTC signers' aggregate public key. It changes when that key rotates, and it changed between cycles 141 and 142. Nothing else in the derivation moves: the deposit recipient is always the `pox-5` contract, and the max-fee value baked into the deposit script is fixed. Read the address from a node rather than hardcoding it:
+The node derives the vout 1 address once per reward cycle from the sBTC registry, `SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-registry`. The deposit recipient is always the `pox-5` contract, and the max-fee value in the deposit script is fixed. The signer keys behind the address depend on the cycle:
+
+* Up to reward cycle 149, the address commits to the sBTC signers' aggregate public key (`get-current-aggregate-pubkey`). It changed between cycles 141 and 142.
+* From reward cycle 150, which starts at Bitcoin block 981,050, the address is a Taproot k-of-n multisig. The node builds it from the sBTC signer set and signature threshold (`get-current-signer-data`). It changes when the signer set or the threshold changes.
+
+From cycle 150, the node falls back to the standard burn address for a cycle with no usable signer set. That happens when the registry returns no usable signer set as the node computes the cycle's reward set.
+
+Read the address from a node rather than hardcoding it:
 
 ```bash
 CYCLE=$(curl -s http://localhost:20443/v2/pox | jq -r .reward_cycle_id)
@@ -52,6 +59,8 @@ A P2TR `scriptPubKey` is `5120` followed by that key, where `51` is `OP_1` and `
 ```bash
 bitcoin-cli getrawtransaction <your-commit-txid> 1 | jq -r '.vout[1].scriptPubKey.hex'
 ```
+
+In a fallback cycle, `.stacker_set.sbtc_address` holds a `Standard` address instead of `Addr32`, and the cycle's commits pay the standard burn address. The node logs `Failed to derive the PoX-5 sBTC recipient; falling back to the burn address` for that cycle, at `warn` level.
 
 The node also logs the recipient it selected, at `debug` level:
 

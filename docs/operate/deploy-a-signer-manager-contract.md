@@ -143,12 +143,6 @@ Do not deploy the `stacks-core` test fixture under `contrib/core-contract-tests/
 
 The reference manager's deployer becomes its first admin automatically (`(map-set admins tx-sender true)`).
 
-{% hint style="warning" %}
-**Deploying with Ledger.** The deployment can be signed with a Ledger, so the deployer does not have to be a temporary software wallet. A wallet still builds and broadcasts the transaction; the Ledger only signs it.
-
-Ledger Stacks App `0.26.18` and earlier sign a deployment that pins a Clarity version only for Clarity 1 to 4, so they reject a deploy that forces Clarity 6. Leave any "force Clarity 6 payload" option switched off: with the version omitted, the node applies Clarity 6, and every app version signs the deploy. Stacks App `0.27.1` and later sign a deploy pinned to any Clarity version. The Leather extension omits the version for you from version `6.107.0` onward.
-{% endhint %}
-
 ### Grant the signer-manager permission: `grant-signer-key`
 
 The grant comes first. Registration re-checks it, so a manager cannot register a key it has not already been granted. [Generate a Signer Signature](staking-stx/generate-signer-signature.md) has the `stacks-signer` command that produces one.
@@ -473,7 +467,7 @@ Admin calls cannot be proxied: `authorize-admin` asserts `contract-caller` equal
 
 #### Why there is no Clarity version flag
 
-`publish` emits payload type `0x01` with no version byte, and the node applies its current default, which is Clarity 6 since Epoch 4.0.
+`publish` emits payload type `0x01` (`SmartContract`) with no version byte. The node deploys it as Clarity 7, the only version a new contract can use since Epoch 4.1. The node rejects payload type `0x06` (`VersionedSmartContract`), whichever version it names.
 
 ### What changed from PoX-4
 
