@@ -29,7 +29,8 @@ const serializedTx = transaction.serialize();
 #### Notes
 
 * The `codeBody` should be a valid Clarity source code string.
-* Leave `clarityVersion` unset. From `@stacks/transactions` 7.8.0 the builder then makes an unversioned deploy (payload type `0x01`), and the node applies the current epoch's default Clarity version. The option is deprecated; setting it makes a versioned deploy (payload type `0x06`).
+* Leave `clarityVersion` unset. From `@stacks/transactions` 7.8.0 the builder then makes an unversioned deploy (payload type `0x01`), and the node applies the current epoch's default Clarity version. The option is deprecated. Setting it makes a versioned deploy (payload type `0x06`).
+* From Epoch 4.1, nodes reject a deploy that sets a Clarity version. See [Epoch 4.1 Consensus Changes](../../../epoch-4-1-consensus-changes.md).
 * If `fee` is omitted, the fee is estimated automatically.
 * If `nonce` is omitted, the nonce is fetched automatically.
 

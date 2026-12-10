@@ -34,7 +34,8 @@ signer.signOrigin('b244296d5907de9864c0b0d51f98a13c52890be0404e83f273144004b8187
 #### Notes
 
 * Use `makeContractDeploy` if you have the private key and want to sign in one step.
-* Leave `clarityVersion` unset. From `@stacks/transactions` 7.8.0 the builder then makes an unversioned deploy (payload type `0x01`), and the node applies the current epoch's default Clarity version. The option is deprecated; setting it makes a versioned deploy (payload type `0x06`).
+* Leave `clarityVersion` unset. From `@stacks/transactions` 7.8.0 the builder then makes an unversioned deploy (payload type `0x01`), and the node applies the current epoch's default Clarity version. The option is deprecated. Setting it makes a versioned deploy (payload type `0x06`).
+* From Epoch 4.1, nodes reject a deploy that sets a Clarity version. See [Epoch 4.1 Consensus Changes](../../../epoch-4-1-consensus-changes.md).
 * If `fee` is omitted, the fee is estimated automatically.
 * If `nonce` is omitted, the nonce is fetched automatically.
 
