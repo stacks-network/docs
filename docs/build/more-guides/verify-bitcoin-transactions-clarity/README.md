@@ -88,7 +88,7 @@ A read-only function that returns an output once it is proven to be in the Bitco
 ```
 {% endcode %}
 
-`verify-block-header` in pox-5 compares `(get-burn-block-info? header-hash height)` with the reversed double SHA-256 of the header you pass ([pox-5.clar L3663-L3671](https://github.com/stacks-network/stacks-core/blob/10474cdec9f9c0bdf05841b58cffc89cdad87a9b/stackslib/src/chainstate/stacks/boot/pox-5.clar#L3663-L3671)). Calling it saves you the byte-reversal helper. Everything else is the two Clarity 6 natives. Clarinet v3.24.1 rewrites `'SP000000000000000000002Q6VF78.pox-5` to its simnet twin in your sources, so `clarinet check` and your tests run against the bundled `pox-5` without editing the principal.
+`verify-block-header` in pox-5 compares `(get-burn-block-info? header-hash height)` with the reversed double SHA-256 of the header you pass ([pox-5.clar L3663-L3671](https://github.com/stacks-network/stacks-core/blob/10474cdec9f9c0bdf05841b58cffc89cdad87a9b/stackslib/src/chainstate/stacks/boot/pox-5.clar#L3663-L3671)). Calling it saves you the byte-reversal helper. Everything else is the two Clarity 6 natives. Since v3.24.1, Clarinet rewrites `'SP000000000000000000002Q6VF78.pox-5` to its testnet twin in your sources when it runs simnet. `clarinet check` and your tests then run against the bundled `pox-5` without editing the principal.
 
 On the client, the same [mempool.space](https://mempool.space) endpoints as in the walkthrough supply the inputs, plus `tx_count` from the block:
 

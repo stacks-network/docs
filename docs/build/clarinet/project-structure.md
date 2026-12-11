@@ -108,7 +108,7 @@ The **package.json** defines your testing environment and dependencies:
   "license": "ISC",
   "devDependencies": {
     "@stacks/clarinet-sdk": "^4.0.0",
-    "@stacks/transactions": "^7.6.0",
+    "@stacks/transactions": "^7.8.0",
     "@types/node": "^24.4.0",
     "chokidar-cli": "^3.0.0",
     "vitest": "^5.0.5",
