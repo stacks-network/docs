@@ -15,7 +15,6 @@ const result = await request('stx_deployContract', {
     (define-public (say-hello)
       (ok "hello world"))
   `,
-  clarityVersion: 3,
   network: 'mainnet',
 });
 
@@ -24,10 +23,11 @@ console.log('Transaction ID:', result.txid);
 
 #### Notes
 
-- The `name` is the contract name that will be used in the contract identifier (e.g. if your address is `SP2...` and name is `my-contract`, the full identifier becomes `SP2....my-contract`).
-- If `clarityVersion` is not specified, wallets typically default to the latest supported Clarity version.
+* The `name` is the contract name that will be used in the contract identifier (e.g. if your address is `SP2...` and name is `my-contract`, the full identifier becomes `SP2....my-contract`).
+* Leave `clarityVersion` unset. From Epoch 4.1, every new contract deploys as Clarity 7. Nodes reject a deploy that names a Clarity version.
+* Xverse ignores `clarityVersion` from extension 2.12.2 and iOS app 2.11.5. Leather drops a value of `6` and keeps any other value in the transaction, which nodes then reject.
 
-**[Reference Link](https://github.com/stx-labs/connect/blob/main/packages/connect/src/methods.ts#L90)**
+[**Reference Link**](https://github.com/stx-labs/connect/blob/main/packages/connect/src/methods.ts#L90)
 
 ***
 
@@ -53,10 +53,10 @@ interface TransactionResult {
 }
 ```
 
-| Property | Type | Description |
-| --- | --- | --- |
-| `txid` | `string` (optional) | The transaction ID of the broadcasted transaction. |
-| `transaction` | `string` (optional) | The raw signed transaction hex. |
+| Property      | Type                | Description                                        |
+| ------------- | ------------------- | -------------------------------------------------- |
+| `txid`        | `string` (optional) | The transaction ID of the broadcasted transaction. |
+| `transaction` | `string` (optional) | The raw signed transaction hex.                    |
 
 ***
 
@@ -78,7 +78,7 @@ The Clarity source code of the contract to deploy.
 
 * **Type**: `number | string`
 
-The Clarity language version to use. Current live versions are `1`, `2`, and `3`. Wallets may not support this parameter yet and typically default to the latest version.
+Deprecated. Asks the wallet to deploy with a specific Clarity version. From Epoch 4.1, nodes reject a deploy that names a version. Leave it unset.
 
 #### address (optional)
 
