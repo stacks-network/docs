@@ -10,21 +10,25 @@ The deposit operation enables users to mint sBTC, anchored to the BTC they have 
 
 <div data-with-frame="true"><img src="../../.gitbook/assets/Stacks_graphic - 64.png" alt="deposit diagram"></div>
 
-The deposit process begins when a user initiates a specific Bitcoin transaction that has two outputs. The depositor (usually through the application they are using to deposit) then initiates an API call referencing that Bitcoin transaction. This call triggers the Emily API, which relays deposit information to the sBTC Signers. These signers verify and process the deposit. Once verified, an equivalent amount of sBTC is minted on the Stacks blockchain.
+The deposit process begins when a user signs a Bitcoin transaction that sends BTC to a Taproot address built for that deposit. The depositor (usually through the application they are using to deposit) then initiates an API call referencing that Bitcoin transaction, ideally before broadcasting it. This call triggers the Emily API, which relays deposit information to the sBTC Signers. These signers verify and process the deposit. Once verified, an equivalent amount of sBTC is minted on the Stacks blockchain.
+
+The Taproot address can be spent in two ways:
 
 {% stepper %}
 {% step %}
-**Script output**
+**Deposit script**
 
 A script that lets the signers spend the funds.
 {% endstep %}
 
 {% step %}
-**Time-locked output**
+**Reclaim script**
 
-A time lock that allows the depositor to reclaim the funds if necessary.
+A time lock that allows the depositor to reclaim the funds if the signers don't process the deposit.
 {% endstep %}
 {% endstepper %}
+
+To build a deposit, see [Depositing: Pegging BTC into sBTC](https://app.gitbook.com/s/Zz9BLmTU9oydDpL3qiUh/more-guides/sbtc/bridging-bitcoin/btc-to-sbtc).
 
 For more information on deposit and withdrawal confirmation times and why deposits can be so fast, check out the [Deposit and Withdrawal Times](deposit-vs-withdrawal-times.md) doc.
 

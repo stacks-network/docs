@@ -96,7 +96,7 @@ async function pegOutBtc() {
     version: Cl.bufferFromHex(type),
     hashbytes: Cl.buffer(hash)
   }
-  let maxFee = 3000
+  let maxFee = 5000 // in sats, covers fee rates up to ~6 sats per vbyte
 
   // Prepare post-condition: ensure the correct amount of sBTC is sent
   let postCond_1 = Pc.principal(stxAddress.value)
@@ -210,7 +210,7 @@ let recipient = {
   version: Cl.bufferFromHex(type),
   hashbytes: Cl.buffer(hashbytes)
 }
-let maxFee = 3000
+let maxFee = 5000 // in sats, covers fee rates up to ~6 sats per vbyte
 
 let postCond_1 = Pc.principal(&#x3C;stxAddress>)
   .willSendEq(amount + maxFee)
