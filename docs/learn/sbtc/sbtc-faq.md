@@ -99,9 +99,9 @@ We are actively working with institutional custodians, staking providers, and ot
 
 <details>
 
-<summary>Why is there a .001 BTC minimum for BTC to sBTC deposits?</summary>
+<summary>Why is there a 0.0001 BTC minimum for BTC to sBTC deposits?</summary>
 
-A .001 BTC minimum is imposed for BTC to sBTC deposits to ensure the system does not get spammed by many smaller transactions. We are exploring reducing the deposit minimum for future phases.
+A 0.0001 BTC (10,000 sats) minimum is imposed for BTC to sBTC deposits to ensure the system does not get spammed by many smaller transactions.
 
 </details>
 

@@ -373,7 +373,7 @@ const deposit = await client.fetchDeposit({ txid, vout });
 
 ```ts
 const balance = await client.fetchSbtcBalance('SP3FGQ8Z7JY9BWYZ5WM53E0M9NK7WHJF0691NZ159');
-// 1000000n (in micro-sBTC)
+// 1000000n (in sats)
 ```
 
 ## Configuration

@@ -220,7 +220,7 @@ Each deposit must be at least 10,000 sats. The current limits are at [`https://s
 {% step %}
 #### Notify the sBTC Signers
 
-Notify the sBTC Signers via the Emily API before you broadcast the transaction. If Emily rejects the deposit or can't be reached, no BTC has moved and the user can try again. The notification carries the Stacks address and the maximum fee, and Emily checks both against the hash in the deposit script.
+Notify the sBTC Signers via the Emily API before you broadcast the transaction. If the transaction hasn't been broadcast and Emily rejects the deposit or can't be reached, no BTC has moved and the user can try again.
 
 ```typescript
 import { Transaction } from '@scure/btc-signer';
@@ -311,7 +311,7 @@ The API client comes with a `fetchSbtcBalance` method that can help with this:
 
 ```typescript
 const balance = await client.fetchSbtcBalance('SP3FGQ8Z7JY9BWYZ5WM53E0M9NK7WHJF0691NZ159');
-// 1000000n (in micro-sBTC)
+// 1000000n (in sats)
 ```
 
 You could also fetch the deposit data from the API client. This will return data pertaining to the 3 total transactions that make up the entire deposit (peg-in) flow:
@@ -420,7 +420,7 @@ To reclaim an existing V1 deposit, keep using `buildSbtcReclaimTx` with the para
 
 ### What scripts make up the custom P2TR bitcoin address?
 
-As mentioned above, you're not directly sending bitcoin to the public sBTC Signers' [bitcoin address](https://mempool.space/address/bc1prteug0t2rlvm8ynl8gdrtzp6gz2wc5ptw6h4fgc55rczg7e9fp3qjxy0sm), but rather sending to a custom P2TR address where both the user and sBTC Signers have control over. This custom P2TR address contains 2 scripts. The internal key is a public key that nobody has the private key for, so there is no key path spend and one of the scripts must be used:
+As mentioned above, you're not directly sending bitcoin to the public sBTC Signers' [bitcoin address](https://mempool.space/address/bc1prteug0t2rlvm8ynl8gdrtzp6gz2wc5ptw6h4fgc55rczg7e9fp3qjxy0sm), but rather sending to a custom P2TR address that both the user and sBTC Signers have control over. This custom P2TR address contains 2 scripts. The internal key is a public key that nobody has the private key for, so there is no key path spend and one of the scripts must be used:
 
 <div data-with-frame="true"><figure><img src="../../../.gitbook/assets/custom-taproot-deposit-address.jpeg" alt=""><figcaption></figcaption></figure></div>
 
@@ -554,7 +554,7 @@ The signers don't charge a fee. The only deduction is the bitcoin miner fee for 
 
 **During withdrawals**
 
-The fees specified in `max-fee` of the function `initiate-withdrawal-request` of the [`.sbtc-withdrawal`](https://explorer.hiro.so/txid/SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-withdrawal?chain=mainnet) contract are referring to the fees paid of the Bitcoin withdrawal transaction.
+The fees specified in `max-fee` of the function `initiate-withdrawal-request` of the [`.sbtc-withdrawal`](https://explorer.hiro.so/txid/SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-withdrawal?chain=mainnet) contract are referring to the fees paid for the Bitcoin withdrawal transaction.
 
 #### How to estimate how much in fees one should spend?
 
