@@ -408,6 +408,7 @@ V2 deposits replace the signers' single aggregate key with a k-of-n multisig of 
 | `fetchSignersPublicKey()` returns the aggregate key | `fetchSignerKeySet()` returns `signerIdentityKeys` and `signaturesRequired` |
 | `sbtcDepositHelper` selects UTXOs and adds change | Let the wallet fund the deposit, as in this guide. To select UTXOs yourself, use `buildSbtcDepositTxV2` with [`paymentInfo`](https://app.gitbook.com/s/GVj1Z9vMuEOMe7oH7Wnq/stacks.js/sbtc#paymentinfo) |
 | The deposit script contains the Stacks address and maximum fee | The deposit script contains their hash. Pass `stacksAddress` and `maxSignerFee` to `notifySbtc` |
+| The reclaim script uses `OP_DROP` | The reclaim script uses `OP_VERIFY` |
 | `buildSbtcReclaimTx` rebuilds the scripts from the deposit parameters | `buildSbtcReclaimTxV2` takes the original `depositScript` and `reclaimScript` |
 
 On mainnet, the first key rotation after the signers dropped V1 replaced the registry's `current-aggregate-pubkey` with a marker: `0xff` followed by a Bitcoin block hash. The marker isn't a public key. `sbtc` 0.4.0 throws when `fetchSignersPublicKey()` reads it, while 0.3.2 returns the block hash as if it were a key.
@@ -513,7 +514,16 @@ This version leaves out the input checks that the library's `buildSbtcDepositScr
 
 #### Reclaim script
 
-The reclaim script allows the initial depositor to reclaim their UTXOs. It is the same in V1 and V2. The lock time is a number of Bitcoin blocks, from 0 to 65,535, counted from the block that confirmed the deposit.
+The reclaim script allows the initial depositor to reclaim their UTXOs. This is the form that `sbtc.js` builds:
+
+```
+<lock time> OP_CHECKSEQUENCEVERIFY OP_VERIFY
+<reclaim public key> OP_CHECKSIG
+```
+
+The signers require the script to start with `<lock time> OP_CHECKSEQUENCEVERIFY`. What comes after that is up to the depositor, so it could be a multisig instead of a single key. Some V2 deposits have `OP_DROP` in place of `OP_VERIFY`, like V1 deposits do. The signers accept both, and `buildSbtcReclaimTxV2` can reclaim both.
+
+The lock time is a number of Bitcoin blocks, from 1 to 65,535, counted from the block that confirmed the deposit. Never use 0, because `OP_VERIFY` would always fail and the deposit could not be reclaimed.
 
 We recommend a lock time of at most 1,000 blocks. If the sBTC signers are using default settings, they only look for deposits confirmed in the last 1,000 Bitcoin blocks, so they're unlikely to sweep an older one. Avoid very short lock times too, because the signers won't sweep a deposit that is about to become reclaimable. The default of 950 blocks is a good choice.
 
@@ -521,10 +531,12 @@ The construction of the reclaim script:
 
 {% code expandable="true" %}
 ```typescript
-export function buildSbtcReclaimScript(opts: {
+export function buildReclaimScriptV2(opts: {
   reclaimLockTime: number;
   reclaimPublicKey: string;
 }) {
+  if (opts.reclaimLockTime < 1) throw new Error('Lock time must be at least 1 block');
+
   const reclaimLockTime =
     opts.reclaimLockTime <= 16
       ? opts.reclaimLockTime // number if can be encoded as a OP_<n>
@@ -536,7 +548,7 @@ export function buildSbtcReclaimScript(opts: {
   return btc.Script.encode([
     reclaimLockTime,
     'CHECKSEQUENCEVERIFY',
-    'DROP',
+    'VERIFY',
     publicKeyBytes,
     'CHECKSIG',
   ]);
@@ -545,6 +557,22 @@ export function buildSbtcReclaimScript(opts: {
 {% endcode %}
 
 Behind the scenes, these two script construction methods are being abstracted away by `buildSbtcDepositAddressV2` which you've implemented on the front-end.
+
+#### Output descriptor
+
+A V2 deposit address can also be written as an output descriptor, for tools that support [miniscript](https://bitcoin.sipa.be/miniscript/):
+
+```
+tr(
+  4a30b2e461b280c0b13a03799096ab1256589153fc4b9c8cead16dc0b6420697,
+  {
+    and_v(v:sha256(<commitment>),multi_a(<signatures required>,<key 1>,<key 2>,...,<key n>)),
+    and_v(v:older(<lock time>),pk(<reclaim public key>))
+  }
+)
+```
+
+The descriptor covers both scripts. The first `and_v` is the deposit script, and its placeholders have the same values as in the deposit script above, with the keys in the same order. The second `and_v` is the reclaim script. They compile to exactly the scripts above, so the descriptor gives the same address as `buildSbtcDepositAddressV2`.
 
 ### How are fees dealt with?
 

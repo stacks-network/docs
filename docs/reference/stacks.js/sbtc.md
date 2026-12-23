@@ -48,7 +48,7 @@ Parameters
 | `stacksAddress`      | `string`            | Yes      | Stacks address or contract to receive sBTC                                               |
 | `reclaimPublicKey`   | `string`            | Yes      | 32-byte x-only public key for reclaiming the deposit, as 64 hex characters               |
 | `maxSignerFee`       | `number`            | No       | Most that can be deducted for the Bitcoin miner fee when the deposit is swept, in sats (default: 80,000). The signers don't take a cut |
-| `reclaimLockTime`    | `number`            | No       | Blocks to wait after confirmation before reclaiming, from 0 to 65,535 (default: 950). Avoid very short lock times, because the signers won't sweep a deposit that is about to become reclaimable |
+| `reclaimLockTime`    | `number`            | No       | Blocks to wait after confirmation before reclaiming, from 1 to 65,535 (default: 950). Avoid very short lock times, because the signers won't sweep a deposit that is about to become reclaimable |
 | `network`            | `BitcoinNetwork`    | No       | Bitcoin network to use (default: `MAINNET`)                                              |
 
 Example
@@ -232,7 +232,7 @@ See [Reclaiming a deposit](https://app.gitbook.com/s/Zz9BLmTU9oydDpL3qiUh/more-g
 | -------------------------- | -------------------------------------------------------------- |
 | `buildSbtcDepositScriptV2` | The deposit script, as bytes                                   |
 | `buildSbtcDepositTrV2`     | The Taproot output, with the deposit and reclaim scripts       |
-| `buildSbtcReclaimScript`   | The reclaim script, as bytes. V1 and V2 deposits both use it   |
+| `buildSbtcReclaimScriptV2` | The reclaim script, as bytes                                   |
 
 ### V1 functions
 
