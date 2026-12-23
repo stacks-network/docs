@@ -509,7 +509,7 @@ export function buildDepositScriptV2(opts: {
 ```
 {% endcode %}
 
-This version leaves out the input checks that the library's `buildSbtcDepositScriptV2` makes. The signers' own implementation is in [`deposits.rs`](https://github.com/stacks-sbtc/sbtc/blob/main/sbtc/src/deposits.rs) and [`signer_keys.rs`](https://github.com/stacks-sbtc/sbtc/blob/main/sbtc/src/signer_keys.rs).
+This version leaves out the input checks that the library's `buildSbtcDepositScriptV2` makes.
 
 #### Reclaim script
 
