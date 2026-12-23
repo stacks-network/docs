@@ -48,7 +48,7 @@ Parameters
 | `stacksAddress`      | `string`            | Yes      | Stacks address or contract to receive sBTC                                               |
 | `reclaimPublicKey`   | `string`            | Yes      | 32-byte x-only public key for reclaiming the deposit, as 64 hex characters               |
 | `maxSignerFee`       | `number`            | No       | Most that can be deducted for the Bitcoin miner fee when the deposit is swept, in sats (default: 80,000). The signers don't take a cut |
-| `reclaimLockTime`    | `number`            | No       | Blocks to wait after confirmation before reclaiming, from 0 to 65,535 (default: 950)     |
+| `reclaimLockTime`    | `number`            | No       | Blocks to wait after confirmation before reclaiming, from 0 to 65,535 (default: 950). Avoid very short lock times, because the signers won't sweep a deposit that is about to become reclaimable |
 | `network`            | `BitcoinNetwork`    | No       | Bitcoin network to use (default: `MAINNET`)                                              |
 
 Example
@@ -221,12 +221,10 @@ const reclaim = buildSbtcReclaimTxV2({
   feeRate: await client.fetchFeeRate('medium')
 });
 
-reclaim.sign(reclaimPrivateKey);
-reclaim.finalize();
-
-const reclaimTxid = (await client.broadcastTx(reclaim)).trim();
-if (reclaimTxid !== reclaim.id) throw new Error(`Broadcast failed: ${reclaimTxid}`);
+const psbt = reclaim.toPSBT(); // for the depositor's wallet to sign
 ```
+
+See [Reclaiming a deposit](https://app.gitbook.com/s/Zz9BLmTU9oydDpL3qiUh/more-guides/sbtc/bridging-bitcoin/btc-to-sbtc#reclaiming-a-deposit) for how to sign, finalize and broadcast it.
 
 ### Lower-level builders
 

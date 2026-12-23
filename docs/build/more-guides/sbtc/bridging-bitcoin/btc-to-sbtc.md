@@ -57,7 +57,7 @@ In this guide you'll touch on some of the steps above but its much simpler than 
 * **@scure/btc-signer**: Parses the wallet's Bitcoin transaction. Use the same 2.4.x version as `sbtc`, because TypeScript rejects a `Transaction` from another version.
 
 ```bash
-npm install sbtc@^0.4.0 @stacks/connect @stacks/common @scure/btc-signer@~2.4.1
+npm install sbtc@^0.4.0 @stacks/connect @stacks/common @scure/base @scure/btc-signer@~2.4.1
 ```
 
 ***
@@ -99,7 +99,8 @@ const transfer = {
 const result = (await request('sendTransfer', transfer)) as { transaction?: string; txid?: string };
 
 // Without `transaction`, the wallet has already broadcast it, so fetch it from the mempool.
-// It can take a few seconds to show up there, so your app should retry until it does.
+// It can take a few seconds to show up there. Until then `fetchTxHex` returns an error message,
+// so your app should retry until it gets the hex.
 const transactionHex = result.transaction ?? (await client.fetchTxHex(result.txid!));
 const transaction = Transaction.fromRaw(hexToBytes(transactionHex), {
   allowUnknownOutputs: true, // wallets may add data outputs
@@ -171,7 +172,7 @@ const deposit = buildSbtcDepositAddressV2({
 
 Fetch the signer set each time you build an address. It changes when the signers rotate their keys. Pass it as it is: `buildSbtcDepositAddressV2` derives the signers' Bitcoin keys from it.
 
-`reclaimPublicKey` is 64 hex characters. If the wallet gives you a 33-byte compressed public key, drop its first byte (`02` or `03`), for example with `publicKey.slice(2)`.
+`reclaimPublicKey` must belong to a key that the depositor can sign with later, such as the `publicKey` of their Bitcoin address from [`getAddresses`](https://app.gitbook.com/s/GVj1Z9vMuEOMe7oH7Wnq/stacks.js/stacks-connect/methods/getaddresses). It is 64 hex characters. If the wallet gives you a 33-byte compressed public key, drop its first byte (`02` or `03`).
 
 {% hint style="info" %}
 Despite its name, `maxSignerFee` isn't paid to the signers. It caps the bitcoin miner fee for sweeping the deposit into the signers' UTXO. The signers don't take a cut. The deposit's share of the actual miner fee is deducted from the amount of sBTC that will be minted. If `maxSignerFee` is too low for the current fee rate, the signers leave the deposit pending. See [How are fees dealt with?](btc-to-sbtc.md#how-are-fees-dealt-with) for how to size it.
@@ -227,7 +228,8 @@ import { equalBytes } from '@scure/btc-signer/utils.js';
 import { hexToBytes } from '@stacks/common';
 
 // Without `transaction`, the wallet has already broadcast it, so fetch it from the mempool.
-// It can take a few seconds to show up there, so your app should retry until it does.
+// It can take a few seconds to show up there. Until then `fetchTxHex` returns an error message,
+// so your app should retry until it gets the hex.
 const transactionHex = result.transaction ?? (await client.fetchTxHex(result.txid!));
 const transaction = Transaction.fromRaw(hexToBytes(transactionHex), {
   allowUnknownOutputs: true, // wallets may add data outputs
@@ -297,7 +299,7 @@ const txid = (await client.broadcastTx(transaction)).trim();
 if (txid !== transaction.id) throw new Error(`Broadcast failed: ${txid}`);
 ```
 
-If the broadcast fails, you can try again without notifying Emily a second time. The signers don't act on the deposit until the transaction confirms.
+If the broadcast fails, try again soon. You don't need to notify Emily a second time, but note that she gives up on deposits that don't reach the Bitcoin network within about a day. The signers don't act on the deposit until the transaction confirms.
 {% endstep %}
 
 {% step %}
@@ -360,9 +362,12 @@ And that's all to it. You've successfully allowed your app to handle incoming BT
 
 ## Reclaiming a deposit
 
-If the signers don't sweep a deposit, the depositor can take the BTC back once `reclaimLockTime` blocks have passed since the deposit confirmed. Build the reclaim transaction from the scripts you saved. Don't rebuild them from the current signer set, which may have changed since the deposit.
+If the signers don't sweep a deposit, the depositor can take the BTC back once `reclaimLockTime` blocks have passed since the deposit confirmed. Build the reclaim transaction from the scripts you saved. Don't rebuild them from the current signer set, which may have changed since the deposit. Then ask the depositor's wallet to sign it as a PSBT.
 
 ```typescript
+import { base64 } from '@scure/base';
+import { Transaction } from '@scure/btc-signer';
+import { request } from '@stacks/connect';
 import { buildSbtcReclaimTxV2, MAINNET } from 'sbtc';
 
 const reclaim = buildSbtcReclaimTxV2({
@@ -376,11 +381,19 @@ const reclaim = buildSbtcReclaimTxV2({
   feeRate: await client.fetchFeeRate('medium'),
 });
 
-reclaim.sign(reclaimPrivateKey); // the key behind `reclaimPublicKey`
-reclaim.finalize();
+const signed = await request('signPsbt', {
+  psbt: base64.encode(reclaim.toPSBT()),
+  signInputs: [{ index: 0, address: reclaimAddress }], // the wallet address that `reclaimPublicKey` came from
+  broadcast: false,
+});
 
-const reclaimTxid = (await client.broadcastTx(reclaim)).trim();
-if (reclaimTxid !== reclaim.id) throw new Error(`Broadcast failed: ${reclaimTxid}`);
+const reclaimTx = Transaction.fromPSBT(base64.decode(signed.psbt), {
+  allowUnknownInputs: true, // needed to finalize the reclaim script
+});
+reclaimTx.finalize();
+
+const reclaimTxid = (await client.broadcastTx(reclaimTx)).trim();
+if (reclaimTxid !== reclaimTx.id) throw new Error(`Broadcast failed: ${reclaimTxid}`);
 ```
 
 ***
@@ -502,7 +515,7 @@ This version leaves out the input checks that the library's `buildSbtcDepositScr
 
 The reclaim script allows the initial depositor to reclaim their UTXOs. It is the same in V1 and V2. The lock time is a number of Bitcoin blocks, from 0 to 65,535, counted from the block that confirmed the deposit.
 
-We recommend a lock time of at most 1,000 blocks. If the sBTC signers are using default settings, they only look for deposits confirmed in the last 1,000 Bitcoin blocks, so they're unlikely to sweep an older one.
+We recommend a lock time of at most 1,000 blocks. If the sBTC signers are using default settings, they only look for deposits confirmed in the last 1,000 Bitcoin blocks, so they're unlikely to sweep an older one. Avoid very short lock times too, because the signers won't sweep a deposit that is about to become reclaimable. The default of 950 blocks is a good choice.
 
 The construction of the reclaim script:
 
