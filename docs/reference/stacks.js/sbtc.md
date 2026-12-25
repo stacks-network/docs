@@ -7,150 +7,245 @@ The `sbtc` package provides functions for creating sBTC deposits on Bitcoin and 
 ## Installation
 
 ```bash
-npm install sbtc
+npm install sbtc@^0.4.0 @scure/btc-signer@~2.4.1
 ```
+
+The complete deposit example uses `@scure/btc-signer` directly. Use the same 2.4.x version as `sbtc`, because TypeScript rejects a `Transaction` from another version.
+
+This page covers `sbtc` 0.4.0 and later, which requires Node.js 22.12 or later.
+
+{% hint style="warning" %}
+Use the V2 functions for new deposits. Don't use `sbtc` 0.3.2 or earlier for new mainnet deposits: those versions only build V1 deposits, and the mainnet registry no longer holds the V1 signers' key. The signers can't sweep the resulting address, and the depositor has to wait for the reclaim lock time to get the BTC back.
+{% endhint %}
+
+For a walkthrough, see [Depositing: Pegging BTC into sBTC](https://app.gitbook.com/s/Zz9BLmTU9oydDpL3qiUh/more-guides/sbtc/bridging-bitcoin/btc-to-sbtc).
 
 ## Deposit functions
 
-### buildSbtcDepositAddress
+### buildSbtcDepositAddressV2
 
-`buildSbtcDepositAddress` creates a Bitcoin address for sBTC deposits with embedded metadata.
+`buildSbtcDepositAddressV2` creates a Bitcoin address for an sBTC deposit, along with the scripts and metadata needed to notify the signers and to reclaim the deposit.
 
 Signature
 
 ```ts
-function buildSbtcDepositAddress(options: DepositAddressOptions): DepositAddress
+function buildSbtcDepositAddressV2(options: SbtcDepositAddressV2Options): {
+  address: string;
+  depositScript: string;
+  reclaimScript: string;
+  stacksAddress: string;
+  maxSignerFee: number;
+  trOut: P2TROut;
+}
 ```
 
 Parameters
 
-| Name               | Type             | Required | Description                                    |
-| ------------------ | ---------------- | -------- | ---------------------------------------------- |
-| `stacksAddress`    | `string`         | Yes      | Stacks address to receive sBTC                 |
-| `signersPublicKey` | `string`         | Yes      | Aggregated public key of signers               |
-| `maxSignerFee`     | `number`         | No       | Maximum fee for signers (default: 80,000 sats) |
-| `reclaimLockTime`  | `number`         | No       | Lock time for reclaim script (default: 6,000)  |
-| `network`          | `BitcoinNetwork` | No       | Bitcoin network to use (default: MAINNET)      |
+| Name                 | Type                | Required | Description                                                                              |
+| -------------------- | ------------------- | -------- | ---------------------------------------------------------------------------------------- |
+| `signerIdentityKeys` | `readonly string[]` | Yes      | Compressed public keys of the signers, from `fetchSignerKeySet`                          |
+| `signaturesRequired` | `number`            | Yes      | Number of signatures needed to spend the deposit, from `fetchSignerKeySet`               |
+| `stacksAddress`      | `string`            | Yes      | Stacks address or contract to receive sBTC                                               |
+| `reclaimPublicKey`   | `string`            | Yes      | 32-byte x-only public key for reclaiming the deposit, as 64 hex characters               |
+| `maxSignerFee`       | `number`            | No       | Most that can be deducted for the Bitcoin miner fee when the deposit is swept, in sats (default: 80,000). The signers don't take a cut |
+| `reclaimLockTime`    | `number`            | No       | Blocks to wait after confirmation before reclaiming, from 1 to 65,535 (default: 950). Avoid very short lock times, because the signers won't sweep a deposit that is about to become reclaimable |
+| `network`            | `BitcoinNetwork`    | No       | Bitcoin network to use (default: `MAINNET`)                                              |
 
 Example
 
 ```ts
-import { buildSbtcDepositAddress, SbtcApiClientMainnet } from 'sbtc';
+import { buildSbtcDepositAddressV2, SbtcApiClientMainnet } from 'sbtc';
 
 const client = new SbtcApiClientMainnet();
 
-// Build deposit address
-const deposit = buildSbtcDepositAddress({
+const deposit = buildSbtcDepositAddressV2({
+  ...(await client.fetchSignerKeySet()),
   stacksAddress: 'SP3FGQ8Z7JY9BWYZ5WM53E0M9NK7WHJF0691NZ159',
-  signersPublicKey: await client.fetchSignersPublicKey(),
-  maxSignerFee: 80_000, // Fee taken from deposit amount
-  reclaimLockTime: 6_000
+  reclaimPublicKey,
+  maxSignerFee: 20_000 // Max Bitcoin miner fee deducted from the deposit
 });
 
-// Send BTC to deposit.address using any Bitcoin wallet
-const txid = await wallet.sendTransfer({
-  recipient: deposit.address,
-  amount: 1_000_000 // 0.01 BTC
-});
-
-// Notify signers about the deposit
-await client.notifySbtc({ txid, ...deposit });
+// Sign a transaction that pays deposit.address, call client.notifySbtc, then broadcast it
 ```
 
-### buildSbtcDepositTx
+Save `depositScript`, `reclaimScript`, `stacksAddress` and `maxSignerFee` before sending any BTC. The deposit script only contains a hash of the Stacks address and maximum fee, so they can't be recovered from the Bitcoin transaction.
 
-`buildSbtcDepositTx` creates a complete Bitcoin transaction for sBTC deposits.
+### buildSbtcDepositTxV2
+
+`buildSbtcDepositTxV2` creates a Bitcoin transaction that contains only the deposit output. Your wallet must add the inputs, transaction fee and change. To add them yourself, use [`paymentInfo`](sbtc.md#paymentinfo).
 
 Signature
 
 ```ts
-function buildSbtcDepositTx(options: DepositTxOptions): DepositTransaction
+function buildSbtcDepositTxV2(options: SbtcDepositTxV2Options): {
+  transaction: Transaction;
+  // ...and every field buildSbtcDepositAddressV2 returns
+}
 ```
 
 Parameters
 
-| Name               | Type               | Required | Description                                    |
-| ------------------ | ------------------ | -------- | ---------------------------------------------- |
-| `amountSats`       | `number \| bigint` | Yes      | Amount to deposit in satoshis                  |
-| `stacksAddress`    | `string`           | Yes      | Stacks address to receive sBTC                 |
-| `signersPublicKey` | `string`           | Yes      | Aggregated public key of signers               |
-| `maxSignerFee`     | `number`           | No       | Maximum fee for signers (default: 80,000 sats) |
-| `reclaimLockTime`  | `number`           | No       | Lock time for reclaim (default: 144)           |
-| `network`          | `BitcoinNetwork`   | No       | Bitcoin network to use                         |
+Takes every parameter of `buildSbtcDepositAddressV2`, plus:
+
+| Name         | Type               | Required | Description                   |
+| ------------ | ------------------ | -------- | ----------------------------- |
+| `amountSats` | `number \| bigint` | Yes      | Amount to deposit in satoshis |
 
 Example
 
 ```ts
-import { buildSbtcDepositTx, SbtcApiClientMainnet } from 'sbtc';
+import { buildSbtcDepositTxV2, SbtcApiClientMainnet } from 'sbtc';
 
 const client = new SbtcApiClientMainnet();
 
-// Build deposit transaction
-const deposit = buildSbtcDepositTx({
+const deposit = buildSbtcDepositTxV2({
+  ...(await client.fetchSignerKeySet()),
   amountSats: 100_000,
   stacksAddress: 'SP3FGQ8Z7JY9BWYZ5WM53E0M9NK7WHJF0691NZ159',
-  signersPublicKey: await client.fetchSignersPublicKey()
+  reclaimPublicKey
 });
 
-// Sign transaction
-deposit.transaction.sign(privateKey);
-deposit.transaction.finalize();
-
-// Broadcast and notify
-const txid = await client.broadcastTx(deposit.transaction);
-await client.notifySbtc(deposit);
+// Pass the PSBT to your wallet to fund and sign
+const psbt = deposit.transaction.toPSBT();
 ```
 
-### sbtcDepositHelper
+### paymentInfo
 
-`sbtcDepositHelper` creates a fully-formed deposit transaction from UTXOs.
+`paymentInfo` selects UTXOs to pay for a transaction's outputs and fee. Use it with `buildSbtcDepositTxV2` when your app funds the deposit itself. If the user's wallet funds the deposit, the wallet does this for you.
 
 Signature
 
 ```ts
-function sbtcDepositHelper(options: DepositHelperOptions): Promise<DepositTransaction>
+function paymentInfo(options: {
+  tx: Transaction;
+  feeRate: number;
+  utxos: UtxoWithTx[];
+  utxoToSpendable: Partial<SpendableByScriptTypes>;
+}): Promise<{
+  inputs: TransactionInputUpdate[];
+  totalSats: bigint;
+  changeSats: bigint;
+}>
 ```
 
 Parameters
 
-| Name                   | Type               | Required | Description                          |
-| ---------------------- | ------------------ | -------- | ------------------------------------ |
-| `amountSats`           | `number \| bigint` | Yes      | Amount to deposit in satoshis        |
-| `stacksAddress`        | `string`           | Yes      | Stacks address to receive sBTC       |
-| `signersPublicKey`     | `string`           | Yes      | Aggregated public key of signers     |
-| `feeRate`              | `number`           | Yes      | Fee rate in sat/vbyte                |
-| `utxos`                | `UtxoWithTx[]`     | Yes      | UTXOs to fund the transaction        |
-| `bitcoinChangeAddress` | `string`           | Yes      | Address for change output            |
-| `reclaimPublicKey`     | `string`           | No       | Public key for reclaiming deposits   |
-| `reclaimLockTime`      | `number`           | No       | Lock time for reclaim (default: 144) |
-| `maxSignerFee`         | `number`           | No       | Maximum signer fee (default: 80,000) |
-| `network`              | `BitcoinNetwork`   | No       | Bitcoin network (default: MAINNET)   |
+| Name              | Type                              | Required | Description                                                                                                                                                                                                            |
+| ----------------- | --------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tx`              | `Transaction`                     | Yes      | Transaction with the outputs to pay for                                                                                                                                                                                |
+| `feeRate`         | `number`                          | Yes      | Fee rate in sat/vbyte                                                                                                                                                                                                  |
+| `utxos`           | `UtxoWithTx[]`                    | Yes      | UTXOs to choose from, for example from `fetchUtxos`. They're used in the order given                                                                                                                                   |
+| `utxoToSpendable` | `Partial<SpendableByScriptTypes>` | Yes      | How to spend each address type. `DEFAULT_UTXO_TO_SPENDABLE` covers Native SegWit (P2WPKH). For P2SH addresses, add `sh: shUtxoToSpendable.bind(null, network, paymentPublicKey)`. UTXOs of any other type are skipped |
+
+It throws `Not enough funds` if the UTXOs can't cover the outputs and the fee.
 
 Example
 
 ```ts
-import { sbtcDepositHelper, SbtcApiClientMainnet } from 'sbtc';
+import {
+  buildSbtcDepositTxV2,
+  DEFAULT_UTXO_TO_SPENDABLE,
+  dustMinimum,
+  MAINNET,
+  paymentInfo,
+  SbtcApiClientMainnet,
+  VSIZE_INPUT_P2WPKH
+} from 'sbtc';
 
 const client = new SbtcApiClientMainnet();
-const btcAddress = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4';
+const paymentAddress = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4';
 
-// Create complete deposit transaction
-const deposit = await sbtcDepositHelper({
-  amountSats: 1_000_000,
+const { transaction, ...deposit } = buildSbtcDepositTxV2({
+  ...(await client.fetchSignerKeySet()),
+  amountSats: 100_000,
   stacksAddress: 'SP3FGQ8Z7JY9BWYZ5WM53E0M9NK7WHJF0691NZ159',
-  signersPublicKey: await client.fetchSignersPublicKey(),
-  feeRate: await client.fetchFeeRate('medium'),
-  utxos: await client.fetchUtxos(btcAddress),
-  bitcoinChangeAddress: btcAddress
+  reclaimPublicKey
 });
 
-// Sign and broadcast
-deposit.transaction.sign(privateKey);
-deposit.transaction.finalize();
+// Select the UTXOs and add them as inputs
+const feeRate = await client.fetchFeeRate('medium');
+const payment = await paymentInfo({
+  tx: transaction,
+  feeRate,
+  utxos: await client.fetchUtxos(paymentAddress),
+  utxoToSpendable: DEFAULT_UTXO_TO_SPENDABLE
+});
+for (const input of payment.inputs) transaction.addInput(input);
 
-const txid = await client.broadcastTx(deposit.transaction);
-await client.notifySbtc(deposit);
+// Add a change output, after paying for its size. 68 vbytes is more than any standard output needs
+const change = payment.changeSats - BigInt(Math.ceil(VSIZE_INPUT_P2WPKH * feeRate));
+if (change > Math.max(546, dustMinimum(VSIZE_INPUT_P2WPKH, feeRate))) {
+  transaction.addOutputAddress(paymentAddress, change, MAINNET);
+}
 ```
+
+{% hint style="warning" %}
+`paymentInfo` doesn't add the inputs or the change output. If you leave out the change output, the rest of the selected BTC goes to miners.
+{% endhint %}
+
+### buildSbtcReclaimTxV2
+
+`buildSbtcReclaimTxV2` creates the transaction that returns an unswept deposit to the depositor. Bitcoin nodes accept it once `reclaimLockTime` blocks have passed since the deposit confirmed.
+
+Signature
+
+```ts
+function buildSbtcReclaimTxV2(options: SbtcReclaimTxV2Options): Transaction
+```
+
+Parameters
+
+| Name             | Type               | Required | Description                                 |
+| ---------------- | ------------------ | -------- | ------------------------------------------- |
+| `depositScript`  | `string`           | Yes      | The original deposit script                 |
+| `reclaimScript`  | `string`           | Yes      | The original reclaim script                 |
+| `txid`           | `string`           | Yes      | Transaction ID of the deposit               |
+| `vout`           | `number`           | No       | Output index of the deposit (default: 0)    |
+| `amountSats`     | `number \| bigint` | Yes      | Exact amount of the deposit output          |
+| `bitcoinAddress` | `string`           | Yes      | Address to send the reclaimed BTC to        |
+| `feeRate`        | `number`           | Yes      | Fee rate in sat/vbyte                       |
+| `network`        | `BitcoinNetwork`   | No       | Bitcoin network to use (default: `MAINNET`) |
+
+Example
+
+```ts
+import { buildSbtcReclaimTxV2 } from 'sbtc';
+
+const reclaim = buildSbtcReclaimTxV2({
+  depositScript,
+  reclaimScript,
+  txid,
+  vout,
+  amountSats: 100_000,
+  bitcoinAddress: 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
+  feeRate: await client.fetchFeeRate('medium')
+});
+
+const psbt = reclaim.toPSBT(); // for the depositor's wallet to sign
+```
+
+See [Reclaiming a deposit](https://app.gitbook.com/s/Zz9BLmTU9oydDpL3qiUh/more-guides/sbtc/bridging-bitcoin/btc-to-sbtc#reclaiming-a-deposit) for how to sign, finalize and broadcast it.
+
+### Lower-level builders
+
+| Function                   | Returns                                                        |
+| -------------------------- | -------------------------------------------------------------- |
+| `buildSbtcDepositScriptV2` | The deposit script, as bytes                                   |
+| `buildSbtcDepositTrV2`     | The Taproot output, with the deposit and reclaim scripts       |
+| `buildSbtcReclaimScriptV2` | The reclaim script, as bytes                                   |
+
+### V1 functions
+
+These functions are deprecated. They need the signers' aggregate public key, which the mainnet registry no longer holds.
+
+| Deprecated                | Use instead                                                               |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `buildSbtcDepositAddress` | `buildSbtcDepositAddressV2`                                               |
+| `buildSbtcDepositTx`      | `buildSbtcDepositTxV2`                                                    |
+| `buildSbtcDepositTr`      | `buildSbtcDepositTrV2`                                                    |
+| `buildSbtcDepositScript`  | `buildSbtcDepositScriptV2`                                                |
+| `sbtcDepositHelper`       | `buildSbtcDepositAddressV2` if the wallet funds the deposit, or `buildSbtcDepositTxV2` with [`paymentInfo`](sbtc.md#paymentinfo) to select UTXOs yourself |
+| `buildSbtcReclaimTx`      | `buildSbtcReclaimTxV2`. Keep `buildSbtcReclaimTx` for existing V1 deposits |
 
 ## API clients
 
@@ -186,23 +281,22 @@ const client = new SbtcApiClientDevenv();
 
 ## Client methods
 
-### fetchSignersPublicKey
+### fetchSignerKeySet
 
-`fetchSignersPublicKey` retrieves the aggregated public key of sBTC signers.
+`fetchSignerKeySet` retrieves the signers' public keys and signature threshold from the sBTC registry. Pass the result to the V2 deposit functions, which derive the signers' Bitcoin keys from it. Fetch it each time you build a deposit, because it changes when the signers rotate their keys.
 
 ```ts
-const publicKey = await client.fetchSignersPublicKey();
-// '02abc123...' (32-byte hex string)
+const signerSet = await client.fetchSignerKeySet();
+// { signerIdentityKeys: ['0208ab02f3...', ...], signaturesRequired: 11 }
 ```
+
+### fetchSignersPublicKey
+
+Deprecated. `fetchSignersPublicKey` retrieves the signers' V1 aggregate public key. It throws on mainnet, where the registry no longer holds one. Use `fetchSignerKeySet`.
 
 ### fetchSignersAddress
 
-`fetchSignersAddress` retrieves the Bitcoin address of sBTC signers.
-
-```ts
-const address = await client.fetchSignersAddress();
-// 'bc1p...' (p2tr address)
-```
+Deprecated. `fetchSignersAddress` derives a Bitcoin address from the V1 aggregate public key, so it also throws on mainnet.
 
 ### fetchFeeRate
 
@@ -232,21 +326,45 @@ const utxos = await client.fetchUtxos('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t
 
 ```ts
 const txid = await client.broadcastTx(transaction);
-// '0x1234abcd...'
+// '7226e5d6...'
 ```
+
+If the network rejects the transaction, `broadcastTx` returns the error message instead of throwing. Compare the result with `transaction.id` to check that it worked.
 
 ### notifySbtc
 
-`notifySbtc` notifies the sBTC API about a deposit transaction.
+`notifySbtc` notifies the sBTC API about a deposit transaction. Call it before you broadcast the transaction, and broadcast as soon as it succeeds. If you can't get the transaction before it is broadcast, call it as soon as you can afterwards.
 
 ```ts
 const response = await client.notifySbtc({
-  txid,
-  stacksAddress,
+  depositScript,
   reclaimScript,
-  depositScript
+  stacksAddress,
+  maxSignerFee,
+  transaction,
+  vout
 });
-// { status: 200, statusMessage: 'OK' }
+// { version: 'v2', status: 'pending', bitcoinTxid: '7226e5d6...', ... }
+```
+
+| Name            | Type                    | Required | Description                                                    |
+| --------------- | ----------------------- | -------- | -------------------------------------------------------------- |
+| `depositScript` | `string`                | Yes      | Deposit script returned by the builder                         |
+| `reclaimScript` | `string`                | Yes      | Reclaim script returned by the builder                         |
+| `transaction`   | `Transaction \| string` | Yes      | The finalized Bitcoin transaction, or its hex                  |
+| `vout`          | `number`                | No       | Output index of the deposit (default: 0)                       |
+| `stacksAddress` | `string`                | V2 only  | Stacks address the deposit script commits to                   |
+| `maxSignerFee`  | `number`                | V2 only  | Maximum fee the deposit script commits to                      |
+
+For a V2 deposit, `notifySbtc` throws if `stacksAddress` or `maxSignerFee` is missing or doesn't match the deposit script, and if the API rejects the request.
+
+### fetchDeposit
+
+`fetchDeposit` retrieves the status of a deposit. It throws if the API doesn't know the deposit.
+
+```ts
+const deposit = await client.fetchDeposit({ txid, vout });
+// { version: 'v2', status: 'confirmed', amount: 25696334, ... }
 ```
 
 ### fetchSbtcBalance
@@ -255,19 +373,19 @@ const response = await client.notifySbtc({
 
 ```ts
 const balance = await client.fetchSbtcBalance('SP3FGQ8Z7JY9BWYZ5WM53E0M9NK7WHJF0691NZ159');
-// 1000000n (in micro-sBTC)
+// 1000000n (in sats)
 ```
 
 ## Configuration
 
 ### Client configuration options
 
-| Name           | Type     | Description               |
-| -------------- | -------- | ------------------------- |
-| `sbtcContract` | `string` | sBTC contract address     |
-| `sbtcApiUrl`   | `string` | sBTC API (Emily) base URL |
-| `btcApiUrl`    | `string` | Bitcoin API base URL      |
-| `stxApiUrl`    | `string` | Stacks API base URL       |
+| Name           | Type     | Description                                                            |
+| -------------- | -------- | ---------------------------------------------------------------------- |
+| `sbtcContract` | `string` | Address that deployed the sBTC contracts, or the token contract's full ID |
+| `sbtcApiUrl`   | `string` | sBTC API (Emily) base URL                                              |
+| `btcApiUrl`    | `string` | Bitcoin API base URL                                                   |
+| `stxApiUrl`    | `string` | Stacks API base URL                                                    |
 
 ### Custom client configuration
 
@@ -275,46 +393,66 @@ const balance = await client.fetchSbtcBalance('SP3FGQ8Z7JY9BWYZ5WM53E0M9NK7WHJF0
 import { SbtcApiClient } from 'sbtc';
 
 const client = new SbtcApiClient({
-  sbtcContract: 'SP000000000000000000002Q6VF78.sbtc',
-  sbtcApiUrl: 'https://api.sbtc.tech',
+  sbtcContract: 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4',
+  sbtcApiUrl: 'https://sbtc-emily.com',
   btcApiUrl: 'https://mempool.space/api',
-  stxApiUrl: 'https://api.mainnet.hiro.so'
+  stxApiUrl: 'https://api.hiro.so'
 });
 ```
 
 ## Complete deposit example
 
-```ts
-import { sbtcDepositHelper, SbtcApiClientMainnet } from 'sbtc';
+`fundAndSign` stands for your wallet's own API. It takes an unfunded PSBT, adds inputs, a fee and change, and returns the signed PSBT.
 
-async function depositBtcForSbtc() {
+```ts
+import { Transaction } from '@scure/btc-signer';
+import { equalBytes } from '@scure/btc-signer/utils.js';
+import { buildSbtcDepositTxV2, SbtcApiClientMainnet } from 'sbtc';
+
+async function depositBtcForSbtc(
+  reclaimPublicKey: string,
+  fundAndSign: (psbt: Uint8Array) => Promise<Uint8Array>
+) {
   const client = new SbtcApiClientMainnet();
-  const btcAddress = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4';
   const stxAddress = 'SP3FGQ8Z7JY9BWYZ5WM53E0M9NK7WHJF0691NZ159';
 
-  // 1. Create deposit transaction
-  const deposit = await sbtcDepositHelper({
+  // 1. Create the deposit output
+  const deposit = buildSbtcDepositTxV2({
+    ...(await client.fetchSignerKeySet()),
     amountSats: 100_000,
     stacksAddress: stxAddress,
-    signersPublicKey: await client.fetchSignersPublicKey(),
-    feeRate: await client.fetchFeeRate('medium'),
-    utxos: await client.fetchUtxos(btcAddress),
-    bitcoinChangeAddress: btcAddress
+    reclaimPublicKey,
+    maxSignerFee: 20_000
   });
 
-  // 2. Sign transaction
-  deposit.transaction.sign(privateKey);
-  deposit.transaction.finalize();
+  // 2. Save what you need to notify the signers and to reclaim
+  const { depositScript, reclaimScript, stacksAddress, maxSignerFee } = deposit;
 
-  // 3. Broadcast to Bitcoin network
-  const txid = await client.broadcastTx(deposit.transaction);
-  console.log('Bitcoin transaction:', txid);
+  // 3. Fund and sign the transaction
+  const signedPsbt = await fundAndSign(deposit.transaction.toPSBT());
+  const transaction = Transaction.fromPSBT(signedPsbt, { allowUnknownOutputs: true });
+  if (!transaction.isFinal) transaction.finalize();
 
-  // 4. Notify sBTC signers
-  await client.notifySbtc(deposit);
-  console.log('Deposit submitted successfully');
+  // 4. Find the deposit output, since the wallet may reorder outputs
+  let vout = 0;
+  while (!equalBytes(transaction.getOutput(vout).script!, deposit.trOut.script)) vout++;
 
-  // 5. Check sBTC balance (after confirmation)
+  // 5. Notify sBTC signers. This throws if the API doesn't accept the deposit
+  await client.notifySbtc({
+    depositScript,
+    reclaimScript,
+    stacksAddress,
+    maxSignerFee,
+    transaction,
+    vout
+  });
+
+  // 6. Broadcast to Bitcoin network
+  const txid = (await client.broadcastTx(transaction)).trim();
+  if (txid !== transaction.id) throw new Error(`Broadcast failed: ${txid}`);
+  console.log('Deposit submitted successfully:', txid);
+
+  // 7. Check sBTC balance (after confirmation)
   const balance = await client.fetchSbtcBalance(stxAddress);
   console.log('sBTC balance:', balance);
 }

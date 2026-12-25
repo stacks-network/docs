@@ -4,7 +4,7 @@ The Peg Wallet UTXO is a fundamental element of the sBTC system, serving as the 
 
 {% hint style="info" %}
 This UTXO resides in a secure multi-signature taproot address controlled by the sBTC Signers:\
-[bc1psptt20t7g8u0sz629k4y27c8lqd3kh6zqds4937s2hxecl7d7afsrhteyx](https://mempool.space/address/bc1psptt20t7g8u0sz629k4y27c8lqd3kh6zqds4937s2hxecl7d7afsrhteyx)
+[bc1prteug0t2rlvm8ynl8gdrtzp6gz2wc5ptw6h4fgc55rczg7e9fp3qjxy0sm](https://mempool.space/address/bc1prteug0t2rlvm8ynl8gdrtzp6gz2wc5ptw6h4fgc55rczg7e9fp3qjxy0sm)
 {% endhint %}
 
 ## Overview
@@ -59,7 +59,7 @@ The Single UTXO Model is designed to balance simplicity and operational efficien
 
 * The single UTXO is managed by the sBTC Bootstrap Signer Set, which requires a threshold of signers to approve any spending (multi-signature).
 * Regular audits and continuous monitoring are essential to ensure the UTXO accurately represents the total sBTC in circulation at all times.
-* The UTXO, held by the Signers' bitcoin address, is only spendable via a [key path spend](https://github.com/stacks-sbtc/sbtc/blob/7d8b2cb508f7068373ced808f6e9d28c92387b28/signer/src/keys.rs#L439-L441). This means there are no hidden taproot script path spends.
+* The UTXO, held by the Signers' bitcoin address, is only spendable via a taproot script path spend that requires signatures from a threshold of the Signers. The key path is disabled by using an internal key that nobody can sign with.
 
 {% hint style="warning" %}
 Security is paramount: multi-signature approval, audits, and monitoring are core controls to protect the peg wallet.

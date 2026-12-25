@@ -6,7 +6,7 @@ This guides shows how you can integrate the withdrawal (peg-out) flow from your 
 
 <details>
 
-<summary>Full breakdown of the withdrawal (peg-in) flow explained</summary>
+<summary>Full breakdown of the withdrawal (peg-out) flow explained</summary>
 
 * **Validate and deconstruct bitcoin address**
   * Validate user's inputted bitcoin address, to be used to receive BTC, is a valid bitcoin address.
@@ -96,7 +96,7 @@ async function pegOutBtc() {
     version: Cl.bufferFromHex(type),
     hashbytes: Cl.buffer(hash)
   }
-  let maxFee = 3000
+  let maxFee = 5000 // in sats, covers fee rates up to ~6 sats per vbyte
 
   // Prepare post-condition: ensure the correct amount of sBTC is sent
   let postCond_1 = Pc.principal(stxAddress.value)
@@ -117,13 +117,11 @@ async function pegOutBtc() {
 }
 
 async function confirmWithdrawal() {
-  let withdrawalRequestId = await fetch(`https://sbtc-emily.com/withdrawal/sender/${stxAddress.value}`).then(response => {
-    // @ts-ignore
-    return response.withdrawals[0].requestId
-  })
+  let response = await fetch(`https://sbtc-emily.com/withdrawal/sender/${stxAddress.value}`)
+  let { withdrawals } = await response.json()
 
-  let withdrawalInfo = await fetch(`https://sbtc-emily.com/withdrawal/${withdrawalRequestId}`)
-  console.log(withdrawalInfo);
+  // The newest withdrawal comes first. The list is empty until Emily sees the request.
+  console.log(withdrawals[0]?.status);
 }
 ```
 {% endcode %}
@@ -210,7 +208,7 @@ let recipient = {
   version: Cl.bufferFromHex(type),
   hashbytes: Cl.buffer(hashbytes)
 }
-let maxFee = 3000
+let maxFee = 5000 // in sats, covers fee rates up to ~6 sats per vbyte
 
 let postCond_1 = Pc.principal(&#x3C;stxAddress>)
   .willSendEq(amount + maxFee)
@@ -227,7 +225,7 @@ let result = await request('stx_callContract', {
 
 console.log(result)
 // {
-//    "transaction": "0000000001040049ff5845af0c7efefca31b764229c84e8968e8bc000000000000009f0000000000000bb800015772b7ea414879826e90da34f9030ad6f8b6fb3f7c07d766906d7d9f9a65752147961e3de57d8fcaa1dfd6d92e0d085af3491efdfe2ec78d9a403c258f5c092e0301000000000214f6decc7cfff2a413bd7cd4f53c25ad7fd1899acc0f736274632d7769746864726177616c1b696e6974696174652d7769746864726177616c2d726571756573740000000301000000000000000000000000000186a00c0000000209686173686279746573020000001457873a539bfb7c071f8cd91805068d546a4941950776657273696f6e0200000001010100000000000000000000000000000bb8",
+//    "transaction": "0000000001040049ff5845af0c7e...",
 //    "txid": "cd73c7c3023d4f271981d85cb1c29446a5513dcfc182963ee2d1cfee06b9a4ad"
 // }
 </code></pre>
